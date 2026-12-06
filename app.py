@@ -149,6 +149,7 @@ def process_player_action(action_data: dict):
     act = action_data.get("action")
 
     # 1. カード召喚
+    # 1. カード召喚
     if act == "SUMMON":
         hand_idx = action_data.get("hand_idx")
         slot_idx = action_data.get("slot_idx")
@@ -162,7 +163,7 @@ def process_player_action(action_data: dict):
                 if not st.session_state.debug_infinite_mana:
                     b["player_mana"] -= card["cost"]
                 summoned = b["player_hand"].pop(hand_idx)
-                summoned["can_attack"] = "速攻" in summoned.get("ability_desc", "")
+                summoned["can_attack"] = True  # 全カード召喚直後から攻撃可能
                 b["player_field"][slot_idx] = summoned
                 b["log"] = f"{summoned['name']} をスロット {slot_idx + 1} に召喚！"
                 b["vfx"] = {"type": "SUMMON", "side": "player", "slot": slot_idx}
@@ -214,7 +215,7 @@ def process_player_action(action_data: dict):
                 if playable_idx is not None:
                     unit = b["enemy_hand"].pop(playable_idx)
                     b["enemy_mana"] -= unit["cost"]
-                    unit["can_attack"] = "速攻" in unit.get("ability_desc", "")
+                    unit["can_attack"] = True  # 全カード召喚直後から攻撃可能
                     b["enemy_field"][i] = unit
 
         # 敵ユニット攻撃
