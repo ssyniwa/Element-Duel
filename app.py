@@ -4,7 +4,8 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
-# ページ基本設定
+from engine import AssetLoader, BattleEngine, CardDefinition, ELEMENTS
+
 st.set_page_config(
     page_title="エレメント・デュエル",
     page_icon="⚔️",
@@ -12,58 +13,59 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# 全7属性定義（属性相性：有利 1.5倍 / 不利 0.75倍）
-ELEMENTS = {
-    "fire": {"name": "火", "icon": "🔥", "color": "#ef4444", "strong": "wind", "weak": "water"},
-    "water": {"name": "水", "icon": "💧", "color": "#3b82f6", "strong": "fire", "weak": "thunder"},
-    "wind": {"name": "風", "icon": "🌪️", "color": "#10b981", "strong": "earth", "weak": "fire"},
-    "earth": {"name": "土", "icon": "🪨", "color": "#d97706", "strong": "thunder", "weak": "wind"},
-    "thunder": {"name": "雷", "icon": "⚡", "color": "#eab308", "strong": "water", "weak": "earth"},
-    "light": {"name": "光", "icon": "✨", "color": "#f59e0b", "strong": "dark", "weak": "dark"},
-    "dark": {"name": "闇", "icon": "🌑", "color": "#8b5cf6", "strong": "light", "weak": "light"},
-}
-
-# 全10ステージ定義（data/stages.json 未作成時のフォールバック）
 DEFAULT_STAGES = [
-    {"id": 1, "name": "見習い召喚士・ルカ", "theme": "火・風", "hp": 25},
-    {"id": 2, "name": "森林の守護者・エルダ", "theme": "土・水", "hp": 30},
-    {"id": 3, "name": "迅雷の機巧師・ボルト", "theme": "雷・兵器", "hp": 30},
-    {"id": 4, "name": "烈火の竜騎士・イグニス", "theme": "火特化", "hp": 35},
-    {"id": 5, "name": "深海の魔女・セイレーン", "theme": "水・闇", "hp": 35},
-    {"id": 6, "name": "天空の機械都市・ゼファー", "theme": "風・兵器", "hp": 40},
-    {"id": 7, "name": "聖堂の審問官・セラフィム", "theme": "光特化", "hp": 40},
-    {"id": 8, "name": "冥界の死霊術師・モルドレッド", "theme": "闇特化", "hp": 45},
-    {"id": 9, "name": "古代兵器工場・オメガ", "theme": "全属性兵器", "hp": 45},
-    {"id": 10, "name": "万象の覇王・カオス＝オリジン", "theme": "全7属性統合", "hp": 50},
+    {"id": 1, "name": "見習い召喚士・ルカ", "theme": "火・風", "hp": 25, "deck": []},
+    {"id": 2, "name": "森林の守護者・エルダ", "theme": "土・水", "hp": 30, "deck": []},
+    {"id": 3, "name": "迅雷の機巧師・ボルト", "theme": "雷・兵器", "hp": 30, "deck": []},
+    {"id": 4, "name": "烈火の竜騎士・イグニス", "theme": "火特化", "hp": 35, "deck": []},
+    {"id": 5, "name": "深海の魔女・セイレーン", "theme": "水・闇", "hp": 35, "deck": []},
+    {"id": 6, "name": "天空の機械都市・ゼファー", "theme": "風・兵器", "hp": 40, "deck": []},
+    {"id": 7, "name": "聖堂の審問官・セラフィム", "theme": "光特化", "hp": 40, "deck": []},
+    {"id": 8, "name": "冥界の死霊術師・モルドレッド", "theme": "闇特化", "hp": 45, "deck": []},
+    {"id": 9, "name": "古代兵器工場・オメガ", "theme": "全属性兵器", "hp": 45, "deck": []},
+    {"id": 10, "name": "万象の覇王・カオス＝オリジン", "theme": "全7属性統合", "hp": 50, "deck": []},
 ]
 
-# 仮カードマスタ（data/cards.json 未作成時のフォールバック）
 SAMPLE_CARDS = [
-    {"card_id": "FIRE_SP_01", "name": "紅蓮の精霊イフリート", "element": "fire", "category": "spirit", "cost": 2, "attack": 3, "hp": 2, "ability_desc": "速攻：召喚ターンに攻撃可能"},
-    {"card_id": "WATER_MN_01", "name": "蒼海の海竜リヴァイア", "element": "water", "category": "monster", "cost": 3, "attack": 2, "hp": 5, "ability_desc": "守護：相手は優先して攻撃する"},
-    {"card_id": "WIND_WP_01", "name": "疾風の魔導機ファルコン", "element": "wind", "category": "weapon", "cost": 2, "attack": 2, "hp": 3, "ability_desc": "機動：素早い連続攻撃"},
-    {"card_id": "EARTH_MN_01", "name": "岩窟の巨兵ゴーレム", "element": "earth", "category": "monster", "cost": 4, "attack": 3, "hp": 6, "ability_desc": "重装甲：高い耐久力を誇る"},
-    {"card_id": "THUNDER_WP_01", "name": "雷霆砲レールガン", "element": "thunder", "category": "weapon", "cost": 3, "attack": 4, "hp": 2, "ability_desc": "貫通：高威力の電撃砲"},
-    {"card_id": "LIGHT_SP_01", "name": "聖光の天使セラフ", "element": "light", "category": "spirit", "cost": 4, "attack": 3, "hp": 4, "ability_desc": "祝福：味方全体を鼓舞する"},
-    {"card_id": "DARK_MN_01", "name": "深淵の魔獣フェンリル", "element": "dark", "category": "monster", "cost": 5, "attack": 5, "hp": 4, "ability_desc": "侵食：闇の力で敵を圧倒する"},
+    {"card_id": "FIRE_SP_01", "name": "紅蓮の精霊イフリート", "element": "fire", "category": "spirit", "cost": 2, "attack": 3, "hp": 2, "ability_type": "HASTE", "ability_desc": "火の精霊", "gif_idle": "fire_sp_01_idle.gif", "gif_action": "fire_sp_01_action.gif"},
+    {"card_id": "WATER_MN_01", "name": "蒼海の海竜リヴァイア", "element": "water", "category": "monster", "cost": 4, "attack": 3, "hp": 6, "ability_type": "GUARD", "ability_desc": "水の海竜", "gif_idle": "water_mn_01_idle.gif", "gif_action": "water_mn_01_action.gif"},
+    {"card_id": "WIND_WP_01", "name": "疾風の魔導機ファルコン", "element": "wind", "category": "weapon", "cost": 4, "attack": 4, "hp": 4, "ability_type": "JET", "ability_desc": "風の飛行兵器", "gif_idle": "wind_wp_01_idle.gif", "gif_action": "wind_wp_01_action.gif"},
+    {"card_id": "EARTH_MN_01", "name": "岩窟の巨兵ゴーレム", "element": "earth", "category": "monster", "cost": 4, "attack": 4, "hp": 6, "ability_type": "ARMOR", "ability_desc": "土の巨兵", "gif_idle": "earth_mn_01_idle.gif", "gif_action": "earth_mn_01_action.gif"},
+    {"card_id": "THUNDER_WP_01", "name": "雷霆砲レールガン", "element": "thunder", "category": "weapon", "cost": 5, "attack": 6, "hp": 3, "ability_type": "RAIL", "ability_desc": "雷の電磁砲", "gif_idle": "thunder_wp_01_idle.gif", "gif_action": "thunder_wp_01_action.gif"},
+    {"card_id": "LIGHT_SP_01", "name": "聖光の精霊ルミナ", "element": "light", "category": "spirit", "cost": 3, "attack": 3, "hp": 4, "ability_type": "BLESS", "ability_desc": "光の精霊", "gif_idle": "light_sp_01_idle.gif", "gif_action": "light_sp_01_action.gif"},
+    {"card_id": "DARK_MN_01", "name": "深淵の魔獣フェンリル", "element": "dark", "category": "monster", "cost": 5, "attack": 6, "hp": 4, "ability_type": "CURSE", "ability_desc": "闇の魔獣", "gif_idle": "dark_mn_01_idle.gif", "gif_action": "dark_mn_01_action.gif"},
 ]
 
 
-def load_cards():
+@st.cache_data
+def load_raw_cards() -> list[dict]:
     cards_path = Path("data/cards.json")
     if cards_path.exists():
         return json.loads(cards_path.read_text(encoding="utf-8"))
     return SAMPLE_CARDS
 
 
-def load_stages():
+@st.cache_data
+def load_stages() -> list[dict]:
     stages_path = Path("data/stages.json")
     if stages_path.exists():
         return json.loads(stages_path.read_text(encoding="utf-8"))
     return DEFAULT_STAGES
 
 
+@st.cache_resource
+def get_asset_loader() -> AssetLoader:
+    return AssetLoader(base_dir="assets/gifs")
+
+
+def build_default_deck(raw_cards: list[dict], size: int = 20) -> list[str]:
+    if not raw_cards:
+        return []
+    return [raw_cards[i % len(raw_cards)]["card_id"] for i in range(size)]
+
+
 def init_session():
+    raw_cards = load_raw_cards()
     if "screen" not in st.session_state:
         st.session_state.screen = "TITLE"
     if "unlocked_stage" not in st.session_state:
@@ -71,213 +73,114 @@ def init_session():
     if "selected_stage" not in st.session_state:
         st.session_state.selected_stage = 1
     if "deck" not in st.session_state:
-        cards = load_cards()
-        st.session_state.deck = [cards[i % len(cards)]["card_id"] for i in range(20)]
+        st.session_state.deck = build_default_deck(raw_cards, 20)
     if "debug_infinite_mana" not in st.session_state:
         st.session_state.debug_infinite_mana = False
     if "debug_unlock_all" not in st.session_state:
         st.session_state.debug_unlock_all = False
-    if "last_action_id" not in st.session_state:
-        st.session_state.last_action_id = None
+    if "debug_placeholder_gif" not in st.session_state:
+        st.session_state.debug_placeholder_gif = False
+    if "pending_action_json" not in st.session_state:
+        st.session_state.pending_action_json = ""
 
 
 def start_battle(stage_id: int):
-    cards_map = {c["card_id"]: c for c in load_cards()}
-    stages = {s["id"]: s for s in load_stages()}
-    stage_info = stages.get(stage_id, DEFAULT_STAGES[0])
+    raw_cards = load_raw_cards()
+    cards_map = {c["card_id"]: CardDefinition.from_dict(c) for c in raw_cards}
+    stages_map = {s["id"]: s for s in load_stages()}
+    stage_info = stages_map.get(stage_id, DEFAULT_STAGES[0])
 
-    player_deck = [
-        dict(cards_map[cid], uid=f"p_{i}")
-        for i, cid in enumerate(st.session_state.deck)
-        if cid in cards_map
-    ]
-    random.shuffle(player_deck)
+    deck_ids = st.session_state.deck if st.session_state.deck else build_default_deck(raw_cards, 20)
 
-    enemy_cards = load_cards()
-    enemy_deck = [
-        dict(enemy_cards[i % len(enemy_cards)], uid=f"e_{i}")
-        for i in range(20)
-    ]
-    random.shuffle(enemy_deck)
-
-    init_player_mana = 10 if st.session_state.debug_infinite_mana else 1
-
-    st.session_state.battle = {
-        "stage": stage_info,
-        "turn": 1,
-        "first_player": "PLAYER",
-        "player_hp": 30,
-        "player_max_hp": 30,
-        "player_mana": init_player_mana,
-        "player_max_mana": init_player_mana,
-        "player_deck": player_deck[4:],
-        "player_hand": player_deck[:4],
-        "player_field": [None, None, None, None],
-        "enemy_hp": stage_info["hp"],
-        "enemy_max_hp": stage_info["hp"],
-        "enemy_mana": 1,
-        "enemy_max_mana": 1,
-        "enemy_deck": enemy_deck[3:],
-        "enemy_hand": enemy_deck[:3],
-        "enemy_field": [None, None, None, None],
-        "log": f"【先行】ターン 1 開始！{stage_info['name']} とのデュエル開始！",
-        "vfx": None,
-        "winner": None,
-    }
+    engine = BattleEngine(
+        asset_loader=get_asset_loader(),
+        use_placeholder_gif=st.session_state.debug_placeholder_gif,
+    )
+    st.session_state.battle = engine.create_battle(
+        stage_info=stage_info,
+        player_deck_ids=deck_ids,
+        cards_map=cards_map,
+        infinite_mana=st.session_state.debug_infinite_mana,
+    )
     st.session_state.screen = "BATTLE"
 
 
-def calc_damage(attacker: dict, defender: dict | None) -> tuple[int, str]:
-    base_atk = attacker["attack"]
-    if not defender:
-        return base_atk, "NORMAL"
-    atk_el = ELEMENTS[attacker["element"]]
-    def_el = defender["element"]
-    if atk_el["strong"] == def_el:
-        return int(base_atk * 1.5), "WEAK"
-    if atk_el["weak"] == def_el:
-        return max(1, int(base_atk * 0.75)), "RESIST"
-    return base_atk, "NORMAL"
-
-
 def process_player_action(action_data: dict):
-    b = st.session_state.battle
-    if b["winner"]:
+    b = st.session_state.get("battle")
+    if not b or b.get("winner"):
         return
 
-    b["vfx"] = None
-    act = action_data.get("action")
+    raw_cards = load_raw_cards()
+    cards_map = {c["card_id"]: CardDefinition.from_dict(c) for c in raw_cards}
+    engine = BattleEngine(
+        asset_loader=get_asset_loader(),
+        use_placeholder_gif=st.session_state.debug_placeholder_gif,
+    )
 
-    # 1. カード召喚
-    # 1. カード召喚
-    if act == "SUMMON":
-        hand_idx = action_data.get("hand_idx")
-        slot_idx = action_data.get("slot_idx")
-        if (
-            0 <= hand_idx < len(b["player_hand"])
-            and 0 <= slot_idx < 4
-            and b["player_field"][slot_idx] is None
-        ):
-            card = b["player_hand"][hand_idx]
-            if b["player_mana"] >= card["cost"] or st.session_state.debug_infinite_mana:
-                if not st.session_state.debug_infinite_mana:
-                    b["player_mana"] -= card["cost"]
-                summoned = b["player_hand"].pop(hand_idx)
-                summoned["can_attack"] = True  # 全カード召喚直後から攻撃可能
-                b["player_field"][slot_idx] = summoned
-                b["log"] = f"{summoned['name']} をスロット {slot_idx + 1} に召喚！"
-                b["vfx"] = {"type": "SUMMON", "side": "player", "slot": slot_idx}
-
-    # 2. 攻撃実行
-    elif act == "ATTACK":
+    # 攻撃時のアクションGIFデータをVFXペイロードに付与
+    if action_data.get("action") == "ATTACK":
         src_idx = action_data.get("src_idx")
-        target = action_data.get("target")  # "LEADER" または 0〜3
-        attacker = b["player_field"][src_idx] if 0 <= src_idx < 4 else None
-        if attacker and attacker.get("can_attack"):
-            if target == "LEADER":
-                dmg, eff = calc_damage(attacker, None)
-                b["enemy_hp"] = max(0, b["enemy_hp"] - dmg)
-                attacker["can_attack"] = False
-                b["log"] = f"{attacker['name']} のダイレクトアタック！敵に {dmg} ダメージ！"
-                b["vfx"] = {"type": "HIT", "side": "enemy", "slot": "LEADER", "dmg": dmg, "eff": eff}
-            elif isinstance(target, int) and 0 <= target < 4 and b["enemy_field"][target]:
-                defender = b["enemy_field"][target]
-                dmg, eff = calc_damage(attacker, defender)
-                counter_dmg, _ = calc_damage(defender, attacker)
-                defender["hp"] -= dmg
-                attacker["hp"] -= counter_dmg
-                attacker["can_attack"] = False
-                b["log"] = f"{attacker['name']} が {defender['name']} に {dmg} ダメージ（{eff}）！"
-                b["vfx"] = {"type": "HIT", "side": "enemy", "slot": target, "dmg": dmg, "eff": eff}
-                if defender["hp"] <= 0:
-                    b["enemy_field"][target] = None
-                if attacker["hp"] <= 0:
-                    b["player_field"][src_idx] = None
-
-    # 3. ターン終了 ＆ 敵AIターン処理（後攻）
-    elif act == "END_TURN":
-        # 敵ターン開始：マナ増加・ドロー・敵ユニットの攻撃権付与
-        b["enemy_max_mana"] = min(10, b["turn"])
-        b["enemy_mana"] = b["enemy_max_mana"]
-        if b["enemy_deck"] and len(b["enemy_hand"]) < 7:
-            b["enemy_hand"].append(b["enemy_deck"].pop(0))
-        for u in b["enemy_field"]:
-            if u:
-                u["can_attack"] = True
-
-        # 敵ユニット召喚（マナが足りるカードを優先して空きスロットへ召喚）
-        for i in range(4):
-            if b["enemy_field"][i] is None and b["enemy_hand"]:
-                playable_idx = next(
-                    (idx for idx, c in enumerate(b["enemy_hand"]) if c["cost"] <= b["enemy_mana"]),
-                    None,
+        attacker = b["player_field"][src_idx] if isinstance(src_idx, int) and 0 <= src_idx < 4 else None
+        action_gif_data = None
+        action_icon = "💥"
+        if attacker:
+            card_def = cards_map.get(attacker["card_id"])
+            if card_def:
+                action_gif_data = get_asset_loader().get_action_gif(
+                    card_def.gif_action,
+                    use_placeholder=st.session_state.debug_placeholder_gif,
                 )
-                if playable_idx is not None:
-                    unit = b["enemy_hand"].pop(playable_idx)
-                    b["enemy_mana"] -= unit["cost"]
-                    unit["can_attack"] = True  # 全カード召喚直後から攻撃可能
-                    b["enemy_field"][i] = unit
+            el_info = ELEMENTS.get(attacker["element"])
+            if el_info:
+                action_icon = el_info["icon"]
 
-        # 敵ユニット攻撃
-        enemy_logs = []
-        for i, e_unit in enumerate(b["enemy_field"]):
-            if e_unit and e_unit.get("can_attack"):
-                targets = [idx for idx, p_unit in enumerate(b["player_field"]) if p_unit is not None]
-                if targets:
-                    t_idx = random.choice(targets)
-                    p_unit = b["player_field"][t_idx]
-                    dmg, _ = calc_damage(e_unit, p_unit)
-                    p_unit["hp"] -= dmg
-                    enemy_logs.append(f"{e_unit['name']}が{p_unit['name']}に{dmg}ダメージ")
-                    if p_unit["hp"] <= 0:
-                        b["player_field"][t_idx] = None
-                else:
-                    dmg = e_unit["attack"]
-                    b["player_hp"] = max(0, b["player_hp"] - dmg)
-                    enemy_logs.append(f"{e_unit['name']}が直接攻撃({dmg})")
-                e_unit["can_attack"] = False
+        updated = engine.apply_action(b, action_data, infinite_mana=st.session_state.debug_infinite_mana)
+        if updated.get("vfx") and updated["vfx"].get("type") == "HIT":
+            updated["vfx"]["action_gif_data"] = action_gif_data
+            updated["vfx"]["action_icon"] = action_icon
+        st.session_state.battle = updated
+    else:
+        st.session_state.battle = engine.apply_action(
+            b, action_data, infinite_mana=st.session_state.debug_infinite_mana
+        )
 
-        # 敵ターン中にプレイヤーが敗北したかチェック
-        if b["player_hp"] <= 0:
-            b["winner"] = "ENEMY"
-            st.session_state.screen = "RESULT"
-            return
-
-        # プレイヤーの次ターン開始準備
-        b["turn"] += 1
-        b["player_max_mana"] = min(10, b["turn"])
-        b["player_mana"] = 10 if st.session_state.debug_infinite_mana else b["player_max_mana"]
-        for u in b["player_field"]:
-            if u:
-                u["can_attack"] = True
-        if b["player_deck"] and len(b["player_hand"]) < 7:
-            b["player_hand"].append(b["player_deck"].pop(0))
-
-        enemy_summary = " / ".join(enemy_logs) if enemy_logs else "敵は様子を見ている"
-        b["log"] = f"【敵ターン】{enemy_summary} → ターン {b['turn']} 開始！"
-
-    # 勝敗判定
-    if b["enemy_hp"] <= 0:
-        b["winner"] = "PLAYER"
-        st.session_state.unlocked_stage = max(st.session_state.unlocked_stage, b["stage"]["id"] + 1)
+    winner = st.session_state.battle.get("winner")
+    if winner == "PLAYER":
+        st.session_state.unlocked_stage = max(
+            st.session_state.unlocked_stage,
+            st.session_state.battle["stage"]["id"] + 1,
+        )
         st.session_state.screen = "RESULT"
-    elif b["player_hp"] <= 0:
-        b["winner"] = "ENEMY"
+    elif winner == "ENEMY":
         st.session_state.screen = "RESULT"
+
 
 def render_sidebar():
     with st.sidebar:
         st.header("🛠️ デバッグ設定")
-        st.session_state.debug_unlock_all = st.checkbox("全10ステージ解放", value=st.session_state.debug_unlock_all)
-        st.session_state.debug_infinite_mana = st.checkbox("マナ無限（コスト0）", value=st.session_state.debug_infinite_mana)
+        st.session_state.debug_unlock_all = st.checkbox(
+            "全10ステージ解放", value=st.session_state.debug_unlock_all
+        )
+        st.session_state.debug_infinite_mana = st.checkbox(
+            "マナ無限（コスト0）", value=st.session_state.debug_infinite_mana
+        )
+        st.session_state.debug_placeholder_gif = st.checkbox(
+            "GIF未読込表示切替（プレースホルダー）", value=st.session_state.debug_placeholder_gif
+        )
         if st.button("タイトルへ戻る", use_container_width=True):
             st.session_state.screen = "TITLE"
             st.rerun()
 
 
 def render_title():
-    st.markdown("<h1 style='text-align:center; margin-top:40px;'>⚔️ エレメント・デュエル</h1>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align:center; color:#94a3b8;'>7属性の精霊・モンスター・兵器を操り、全10ステージの覇者を目指せ</p>", unsafe_allow_html=True)
+    st.markdown(
+        "<h1 style='text-align:center; margin-top:40px;'>⚔️ エレメント・デュエル</h1>",
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        "<p style='text-align:center; color:#94a3b8;'>7属性の精霊・モンスター・兵器を操り、全10ステージの覇者を目指せ</p>",
+        unsafe_allow_html=True,
+    )
     col1, col2, col3 = st.columns([1, 1, 1])
     with col2:
         if st.button("🔥 ステージ選択へ", type="primary", use_container_width=True):
@@ -307,6 +210,8 @@ def render_stage_select():
                 st.session_state.selected_stage = stage["id"]
                 start_battle(stage["id"])
                 st.rerun()
+            if stage.get("passive_desc"):
+                st.caption(stage["passive_desc"])
 
     if st.button("← タイトルへ戻る"):
         st.session_state.screen = "TITLE"
@@ -315,29 +220,57 @@ def render_stage_select():
 
 def render_deck_build():
     st.subheader("🃏 デッキ編成（全7属性から20枚選択）")
-    cards = load_cards()
+    raw_cards = load_raw_cards()
+    cards_by_id = {c["card_id"]: c for c in raw_cards}
+    loader = get_asset_loader()
+
     selected_el = st.selectbox(
         "属性フィルター",
         options=["all"] + list(ELEMENTS.keys()),
         format_func=lambda x: "すべて" if x == "all" else f"{ELEMENTS[x]['icon']} {ELEMENTS[x]['name']}",
     )
 
-    st.info(f"現在のデッキ枚数: {len(st.session_state.deck)} / 20 枚")
-    filtered = [c for c in cards if selected_el == "all" or c["element"] == selected_el]
+    c_info, c_auto, c_clear = st.columns([2, 1, 1])
+    with c_info:
+        st.info(f"現在のデッキ枚数: {len(st.session_state.deck)} / 20 枚")
+    with c_auto:
+        if st.button("✨ 7属性バランス編成", use_container_width=True):
+            st.session_state.deck = build_default_deck(raw_cards, 20)
+            st.rerun()
+    with c_clear:
+        if st.button("🗑️ クリア", use_container_width=True):
+            st.session_state.deck = []
+            st.rerun()
 
+    filtered = [c for c in raw_cards if selected_el == "all" or c["element"] == selected_el]
     cols = st.columns(4)
     for i, c in enumerate(filtered):
-        el = ELEMENTS[c["element"]]
+        el = ELEMENTS.get(c["element"], {"icon": "✨", "name": c["element"]})
+        idle_gif = loader.get_idle_gif(c.get("gif_idle", ""), use_placeholder=st.session_state.debug_placeholder_gif)
         with cols[i % 4]:
-            st.markdown(f"**{el['icon']} {c['name']}** (Cost:{c['cost']})")
-            st.caption(f"ATK:{c['attack']} / HP:{c['hp']} | {c['ability_desc']}")
-            if st.button("＋ デッキに追加", key=f"add_{c['card_id']}", disabled=len(st.session_state.deck) >= 20):
+            if idle_gif:
+                st.image(idle_gif, use_container_width=True)
+            st.markdown(f"**{el['icon']} {c['name']}** (💎{c['cost']})")
+            st.caption(f"⚔️{c['attack']} / ❤️{c['hp']} | {c.get('ability_desc', '')}")
+            if st.button("＋ 追加", key=f"add_{c['card_id']}", disabled=len(st.session_state.deck) >= 20, use_container_width=True):
                 st.session_state.deck.append(c["card_id"])
                 st.rerun()
 
-    if st.button("デッキをリセット"):
-        st.session_state.deck = []
-        st.rerun()
+    if st.session_state.deck:
+        st.markdown("---")
+        st.markdown("**現在のデッキ一覧（クリックで1枚削除）**")
+        deck_cols = st.columns(5)
+        for idx, cid in enumerate(st.session_state.deck):
+            c = cards_by_id.get(cid)
+            if not c:
+                continue
+            el = ELEMENTS.get(c["element"], {"icon": "✨"})
+            with deck_cols[idx % 5]:
+                if st.button(f"{el['icon']} {c['name']} (💎{c['cost']})", key=f"rm_{idx}_{cid}", use_container_width=True):
+                    st.session_state.deck.pop(idx)
+                    st.rerun()
+
+    st.markdown("---")
     if st.button("← タイトルへ戻る"):
         st.session_state.screen = "TITLE"
         st.rerun()
@@ -348,10 +281,6 @@ def render_battle():
     if not html_path.exists():
         st.error("frontend/battle_board.html が見つかりません。")
         return
-
-    # JSから送信されたアクションを受け取るための橋渡し用ウィジェット
-    if "pending_action_json" not in st.session_state:
-        st.session_state.pending_action_json = ""
 
     def on_action_submit():
         raw = st.session_state.get("pending_action_json", "")
