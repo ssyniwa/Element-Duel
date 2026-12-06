@@ -212,7 +212,7 @@
       <span class="hp-badge">HP: <span id="playerHp"></span></span>
       <span class="mana-badge">💎 マナ: <span id="playerMana"></span></span>
     </div>
-    <button class="end-turn-btn" id="endTurnBtn">ターン終了 ⏭️</button>
+    <button type="button" class="end-turn-btn" id="endTurnBtn">ターン終了 ⏭️</button>
   </div>
 
 <script>
@@ -225,13 +225,17 @@
   let dragItem = null;
 
   function sendAction(payload) {
+    // 送信前に選択状態をクリア
+    selected = null;
+    dragItem = null;
+
     const jsonStr = JSON.stringify(payload);
     try {
       const parentDoc = window.parent.document;
       const inputs = parentDoc.querySelectorAll('input[aria-label="action_payload"]');
       const buttons = parentDoc.querySelectorAll('button');
 
-      let targetInput = inputs.length > 0 ? inputs[0] : null;
+      const targetInput = inputs.length > 0 ? inputs[0] : null;
       let targetBtn = null;
       for (const btn of buttons) {
         if (btn.innerText && btn.innerText.includes("apply_action")) {
@@ -247,14 +251,20 @@
         ).set;
         nativeInputValueSetter.call(targetInput, jsonStr);
         targetInput.dispatchEvent(new Event("input", { bubbles: true }));
-        targetBtn.click();
+        targetInput.dispatchEvent(new Event("change", { bubbles: true }));
+
+        // Streamlit側のstate反映を待ってからボタンクリックを発火
+        setTimeout(() => {
+          targetBtn.click();
+        }, 60);
         return;
+      } else {
+        console.warn("親フレームの入力欄またはボタンが見つかりませんでした:", { targetInput, targetBtn });
       }
     } catch (e) {
       console.error("親フレームへの送信に失敗しました:", e);
     }
   }
-
   function createCardElement(card, extraClass = "") {
     const el = elements[card.element] || { name: card.element, icon: "✨", color: "#64748b" };
     const div = document.createElement("div");
