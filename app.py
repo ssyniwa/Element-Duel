@@ -86,30 +86,41 @@ def start_battle(stage_id: int):
     stages = {s["id"]: s for s in load_stages()}
     stage_info = stages.get(stage_id, DEFAULT_STAGES[0])
 
-    player_deck = [dict(cards_map[cid], uid=f"p_{i}") for i, cid in enumerate(st.session_state.deck) if cid in cards_map]
+    player_deck = [
+        dict(cards_map[cid], uid=f"p_{i}")
+        for i, cid in enumerate(st.session_state.deck)
+        if cid in cards_map
+    ]
     random.shuffle(player_deck)
 
     enemy_cards = load_cards()
-    enemy_deck = [dict(enemy_cards[i % len(enemy_cards)], uid=f"e_{i}") for i in range(20)]
+    enemy_deck = [
+        dict(enemy_cards[i % len(enemy_cards)], uid=f"e_{i}")
+        for i in range(20)
+    ]
     random.shuffle(enemy_deck)
+
+    init_player_mana = 10 if st.session_state.debug_infinite_mana else 1
 
     st.session_state.battle = {
         "stage": stage_info,
         "turn": 1,
+        "first_player": "PLAYER",
         "player_hp": 30,
         "player_max_hp": 30,
-        "player_mana": 10 if st.session_state.debug_infinite_mana else 2,
-        "player_max_mana": 10 if st.session_state.debug_infinite_mana else 2,
+        "player_mana": init_player_mana,
+        "player_max_mana": init_player_mana,
         "player_deck": player_deck[4:],
         "player_hand": player_deck[:4],
         "player_field": [None, None, None, None],
         "enemy_hp": stage_info["hp"],
         "enemy_max_hp": stage_info["hp"],
-        "enemy_mana": 2,
+        "enemy_mana": 1,
+        "enemy_max_mana": 1,
         "enemy_deck": enemy_deck[3:],
         "enemy_hand": enemy_deck[:3],
-        "enemy_field": [dict(enemy_deck[0], can_attack=True, uid="e_init_0"), None, None, None],
-        "log": f"Stage {stage_id}: {stage_info['name']} とのデュエル開始！",
+        "enemy_field": [None, None, None, None],
+        "log": f"【先行】ターン 1 開始！{stage_info['name']} とのデュエル開始！",
         "vfx": None,
         "winner": None,
     }
@@ -182,17 +193,32 @@ def process_player_action(action_data: dict):
                 if attacker["hp"] <= 0:
                     b["player_field"][src_idx] = None
 
-    # 3. ターン終了 ＆ 敵AIターン処理
+    # 3. ターン終了 ＆ 敵AIターン処理（後攻）
     elif act == "END_TURN":
-        # 敵ユニット召喚（空きスロットがあれば手札から1体召喚）
+        # 敵ターン開始：マナ増加・ドロー・敵ユニットの攻撃権付与
+        b["enemy_max_mana"] = min(10, b["turn"])
+        b["enemy_mana"] = b["enemy_max_mana"]
+        if b["enemy_deck"] and len(b["enemy_hand"]) < 7:
+            b["enemy_hand"].append(b["enemy_deck"].pop(0))
+        for u in b["enemy_field"]:
+            if u:
+                u["can_attack"] = True
+
+        # 敵ユニット召喚（マナが足りるカードを優先して空きスロットへ召喚）
         for i in range(4):
             if b["enemy_field"][i] is None and b["enemy_hand"]:
-                unit = b["enemy_hand"].pop(0)
-                unit["can_attack"] = True
-                b["enemy_field"][i] = unit
-                break
+                playable_idx = next(
+                    (idx for idx, c in enumerate(b["enemy_hand"]) if c["cost"] <= b["enemy_mana"]),
+                    None,
+                )
+                if playable_idx is not None:
+                    unit = b["enemy_hand"].pop(playable_idx)
+                    b["enemy_mana"] -= unit["cost"]
+                    unit["can_attack"] = "速攻" in unit.get("ability_desc", "")
+                    b["enemy_field"][i] = unit
 
         # 敵ユニット攻撃
+        enemy_logs = []
         for i, e_unit in enumerate(b["enemy_field"]):
             if e_unit and e_unit.get("can_attack"):
                 targets = [idx for idx, p_unit in enumerate(b["player_field"]) if p_unit is not None]
@@ -201,27 +227,33 @@ def process_player_action(action_data: dict):
                     p_unit = b["player_field"][t_idx]
                     dmg, _ = calc_damage(e_unit, p_unit)
                     p_unit["hp"] -= dmg
+                    enemy_logs.append(f"{e_unit['name']}が{p_unit['name']}に{dmg}ダメージ")
                     if p_unit["hp"] <= 0:
                         b["player_field"][t_idx] = None
                 else:
-                    b["player_hp"] = max(0, b["player_hp"] - e_unit["attack"])
+                    dmg = e_unit["attack"]
+                    b["player_hp"] = max(0, b["player_hp"] - dmg)
+                    enemy_logs.append(f"{e_unit['name']}が直接攻撃({dmg})")
                 e_unit["can_attack"] = False
 
-        # 次ターン開始準備
+        # 敵ターン中にプレイヤーが敗北したかチェック
+        if b["player_hp"] <= 0:
+            b["winner"] = "ENEMY"
+            st.session_state.screen = "RESULT"
+            return
+
+        # プレイヤーの次ターン開始準備
         b["turn"] += 1
-        b["player_max_mana"] = min(10, b["player_max_mana"] + 1)
+        b["player_max_mana"] = min(10, b["turn"])
         b["player_mana"] = 10 if st.session_state.debug_infinite_mana else b["player_max_mana"]
         for u in b["player_field"]:
             if u:
                 u["can_attack"] = True
-        for u in b["enemy_field"]:
-            if u:
-                u["can_attack"] = True
         if b["player_deck"] and len(b["player_hand"]) < 7:
             b["player_hand"].append(b["player_deck"].pop(0))
-        if b["enemy_deck"] and len(b["enemy_hand"]) < 7:
-            b["enemy_hand"].append(b["enemy_deck"].pop(0))
-        b["log"] = f"ターン {b['turn']} 開始！マナが回復しカードを1枚ドローしました。"
+
+        enemy_summary = " / ".join(enemy_logs) if enemy_logs else "敵は様子を見ている"
+        b["log"] = f"【敵ターン】{enemy_summary} → ターン {b['turn']} 開始！"
 
     # 勝敗判定
     if b["enemy_hp"] <= 0:
@@ -231,7 +263,6 @@ def process_player_action(action_data: dict):
     elif b["player_hp"] <= 0:
         b["winner"] = "ENEMY"
         st.session_state.screen = "RESULT"
-
 
 def render_sidebar():
     with st.sidebar:
