@@ -1,0 +1,148 @@
+[
+  {
+    "id": 1,
+    "name": "見習い召喚士・ルカ",
+    "theme": "火・風",
+    "hp": 25,
+    "passive_desc": "初級戦術：火と風の精霊・モンスターを中心に展開する。",
+    "description": "基本的なモンスター召喚中心のチュートリアル的相手。",
+    "deck": [
+      "FIRE_SP_01", "FIRE_SP_01", "FIRE_MN_01", "FIRE_MN_01",
+      "WIND_SP_01", "WIND_SP_01", "WIND_MN_01", "WIND_MN_01",
+      "FIRE_SP_01", "WIND_SP_01", "FIRE_MN_01", "WIND_MN_01",
+      "FIRE_SP_01", "WIND_SP_01", "FIRE_WP_01", "WIND_WP_01",
+      "FIRE_SP_01", "WIND_SP_01", "FIRE_MN_01", "WIND_MN_01"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "森林の守護者・エルダ",
+    "theme": "土・水",
+    "hp": 30,
+    "passive_desc": "大地の護り：高耐久の土・水ユニットで粘り強く戦う。",
+    "description": "守護持ちの土・水ユニットと高い耐久力で長期戦を狙う。",
+    "deck": [
+      "EARTH_SP_01", "EARTH_SP_01", "EARTH_MN_01", "EARTH_MN_01", "EARTH_WP_01",
+      "WATER_SP_01", "WATER_SP_01", "WATER_MN_01", "WATER_MN_01", "WATER_WP_01",
+      "EARTH_MN_01", "WATER_MN_01", "EARTH_SP_01", "WATER_SP_01", "EARTH_WP_01",
+      "WATER_WP_01", "EARTH_MN_01", "WATER_MN_01", "EARTH_SP_01", "WATER_SP_01"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "迅雷の機巧師・ボルト",
+    "theme": "雷・兵器",
+    "hp": 30,
+    "passive_desc": "電撃回路：雷属性と高火力兵器で一気に押し切る。",
+    "description": "雷属性の精霊・モンスター・兵器による速攻と高火力を多用。",
+    "deck": [
+      "THUNDER_SP_01", "THUNDER_SP_01", "THUNDER_MN_01", "THUNDER_MN_01", "THUNDER_WP_01", "THUNDER_WP_01",
+      "FIRE_WP_01", "WIND_WP_01", "THUNDER_SP_01", "THUNDER_MN_01",
+      "THUNDER_WP_01", "THUNDER_SP_01", "THUNDER_MN_01", "FIRE_WP_01",
+      "WIND_WP_01", "THUNDER_SP_01", "THUNDER_MN_01", "THUNDER_WP_01",
+      "THUNDER_SP_01", "THUNDER_MN_01"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "烈火の竜騎士・イグニス",
+    "theme": "火特化",
+    "hp": 35,
+    "passive_desc": "紅蓮の猛攻：火属性カードのみで構成された攻撃特化デッキ。",
+    "description": "低コスト精霊から大型火竜・熔岩砲へ繋ぐ超攻撃型戦術。",
+    "deck": [
+      "FIRE_SP_01", "FIRE_SP_01", "FIRE_SP_01", "FIRE_SP_01", "FIRE_SP_01",
+      "FIRE_MN_01", "FIRE_MN_01", "FIRE_MN_01", "FIRE_MN_01", "FIRE_MN_01",
+      "FIRE_WP_01", "FIRE_WP_01", "FIRE_WP_01", "FIRE_WP_01", "FIRE_WP_01",
+      "FIRE_SP_01", "FIRE_MN_01", "FIRE_WP_01", "FIRE_MN_01", "FIRE_WP_01"
+    ]
+  },
+  {
+    "id": 5,
+    "name": "深海の魔女・セイレーン",
+    "theme": "水・闇",
+    "hp": 35,
+    "passive_desc": "深淵の渦：水と闇のユニットを織り交ぜた変則コントロール。",
+    "description": "水と闇の精霊・魔獣・兵器で戦場を支配する中盤の難敵。",
+    "deck": [
+      "WATER_SP_01", "WATER_SP_01", "WATER_MN_01", "WATER_MN_01", "WATER_WP_01",
+      "DARK_SP_01", "DARK_SP_01", "DARK_MN_01", "DARK_MN_01", "DARK_WP_01",
+      "WATER_MN_01", "DARK_MN_01", "WATER_WP_01", "DARK_WP_01",
+      "WATER_SP_01", "DARK_SP_01", "WATER_MN_01", "DARK_MN_01",
+      "WATER_WP_01", "DARK_WP_01"
+    ]
+  },
+  {
+    "id": 6,
+    "name": "天空の機械都市・ゼファー",
+    "theme": "風・兵器",
+    "hp": 40,
+    "passive_desc": "蒼穹の艦隊：風属性と各種兵器を次々と展開する。",
+    "description": "風ユニットと多彩な兵器群で手数を増やす空中要塞デッキ。",
+    "deck": [
+      "WIND_SP_01", "WIND_SP_01", "WIND_MN_01", "WIND_MN_01", "WIND_WP_01", "WIND_WP_01",
+      "THUNDER_WP_01", "FIRE_WP_01", "WATER_WP_01", "EARTH_WP_01",
+      "WIND_SP_01", "WIND_MN_01", "WIND_WP_01", "WIND_SP_01",
+      "WIND_MN_01", "WIND_WP_01", "THUNDER_WP_01", "FIRE_WP_01",
+      "WIND_SP_01", "WIND_WP_01"
+    ]
+  },
+  {
+    "id": 7,
+    "name": "聖堂の審問官・セラフィム",
+    "theme": "光特化",
+    "hp": 40,
+    "passive_desc": "聖域の光：光属性の精霊・天使・聖兵器で盤面を制圧する。",
+    "description": "光属性カード中心のデッキで高打点と安定感を両立。",
+    "deck": [
+      "LIGHT_SP_01", "LIGHT_SP_01", "LIGHT_SP_01", "LIGHT_SP_01", "LIGHT_SP_01",
+      "LIGHT_MN_01", "LIGHT_MN_01", "LIGHT_MN_01", "LIGHT_MN_01", "LIGHT_MN_01",
+      "LIGHT_WP_01", "LIGHT_WP_01", "LIGHT_WP_01", "LIGHT_WP_01", "LIGHT_WP_01",
+      "LIGHT_SP_01", "LIGHT_MN_01", "LIGHT_WP_01", "LIGHT_MN_01", "LIGHT_WP_01"
+    ]
+  },
+  {
+    "id": 8,
+    "name": "冥界の死霊術師・モルドレッド",
+    "theme": "闇特化",
+    "hp": 45,
+    "passive_desc": "冥界の威圧：闇属性の精霊・魔獣・死神機による苛烈な攻勢。",
+    "description": "高攻撃力の闇属性カードを軸に一気にライフを削り切る。",
+    "deck": [
+      "DARK_SP_01", "DARK_SP_01", "DARK_SP_01", "DARK_SP_01", "DARK_SP_01",
+      "DARK_MN_01", "DARK_MN_01", "DARK_MN_01", "DARK_MN_01", "DARK_MN_01",
+      "DARK_WP_01", "DARK_WP_01", "DARK_WP_01", "DARK_WP_01", "DARK_WP_01",
+      "DARK_SP_01", "DARK_MN_01", "DARK_WP_01", "DARK_MN_01", "DARK_WP_01"
+    ]
+  },
+  {
+    "id": 9,
+    "name": "古代兵器工場・オメガ",
+    "theme": "全属性兵器",
+    "hp": 45,
+    "passive_desc": "量産プロトコル：全7属性の重兵器を総動員する鋼鉄の要塞。",
+    "description": "各属性の兵器カードを中心に構成された高火力・高耐久デッキ。",
+    "deck": [
+      "FIRE_WP_01", "WATER_WP_01", "WIND_WP_01", "EARTH_WP_01",
+      "THUNDER_WP_01", "LIGHT_WP_01", "DARK_WP_01",
+      "FIRE_WP_01", "EARTH_WP_01", "THUNDER_WP_01", "LIGHT_WP_01", "DARK_WP_01",
+      "THUNDER_SP_01", "LIGHT_SP_01", "DARK_MN_01", "EARTH_MN_01",
+      "FIRE_WP_01", "LIGHT_WP_01", "DARK_WP_01", "THUNDER_WP_01"
+    ]
+  },
+  {
+    "id": 10,
+    "name": "万象の覇王・カオス＝オリジン",
+    "theme": "全7属性統合",
+    "hp": 50,
+    "passive_desc": "万象支配：全7属性の精霊・モンスター・兵器を操る最終ボス。",
+    "description": "全7属性の切り札が集結するラストバトル。属性相性を突くことが鍵。",
+    "deck": [
+      "FIRE_MN_01", "FIRE_WP_01", "WATER_MN_01", "WATER_WP_01",
+      "WIND_MN_01", "WIND_WP_01", "EARTH_MN_01", "EARTH_WP_01",
+      "THUNDER_MN_01", "THUNDER_WP_01", "LIGHT_SP_01", "LIGHT_MN_01",
+      "LIGHT_WP_01", "DARK_SP_01", "DARK_MN_01", "DARK_WP_01",
+      "FIRE_SP_01", "THUNDER_SP_01", "LIGHT_WP_01", "DARK_WP_01"
+    ]
+  }
+]
