@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+    color: #f8fafc;
+    font-family: 'Segoe UI', sans-serif;
+    height: 720px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px 20px;
+  }
+
+  /* ステータスバー（敵・プレイヤー） */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 8px 16px;
+  }
+  .leader-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+  }
+  .enemy-leader.drop-target {
+    border: 2px dashed #f43f5e;
+    background: rgba(244, 63, 94, 0.15);
+    cursor: pointer;
+  }
+  .hp-badge { background: #dc2626; padding: 4px 10px; border-radius: 6px; font-weight: bold; }
+  .mana-badge { background: #2563eb; padding: 4px 10px; border-radius: 6px; font-weight: bold; }
+  .log-box { color: #cbd5e1; font-size: 13px; max-width: 48%; text-align: center; }
+
+  /* バトルフィールド（敵・味方各4スロット） */
+  .field-row {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    height: 185px;
+    align-items: center;
+  }
+  .slot {
+    width: 135px;
+    height: 175px;
+    border: 2px dashed rgba(148, 163, 184, 0.35);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .slot.drag-over {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.18);
+    transform: scale(1.04);
+  }
+
+  /* カード共通デザイン */
+  .card {
+    width: 128px;
+    height: 168px;
+    background: #1e293b;
+    border: 2px solid #64748b;
+    border-radius: 9px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s;
+  }
+  .card.can-attack {
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+    border-color: #38bdf8;
+    cursor: grab;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .card-art {
+    width: 100%;
+    height: 82px;
+    border-radius: 6px;
+    background: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 32px;
+  }
+  .card-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .card-name {
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+  }
+  .card-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .atk { color: #fbbf24; }
+  .hp { color: #4ade80; }
+
+  /* 手札エリア（ホバーで滑らかに浮き上がる） */
+  .hand-area {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 10px;
+    height: 185px;
+    padding-bottom: 4px;
+  }
+  .hand-card {
+    cursor: grab;
+  }
+  .hand-card:hover {
+    transform: translateY(-22px) scale(1.08);
+    z-index: 20;
+    box-shadow: 0 14px 24px rgba(0, 0, 0, 0.65);
+  }
+  .hand-card.unplayable {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* ターン終了ボタン */
+  .end-turn-btn {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+    transition: transform 0.15s;
+  }
+  .end-turn-btn:hover { transform: scale(1.05); }
+
+  /* VFX演出：画面シェイク・ダメージポップアップ */
+  @keyframes shake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-8px, 4px); }
+    40% { transform: translate(8px, -4px); }
+    60% { transform: translate(-6px, -2px); }
+    80% { transform: translate(6px, 2px); }
+  }
+  .shake { animation: shake 0.35s ease-in-out; }
+
+  .dmg-popup {
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 26px;
+    font-weight: 900;
+    color: #f43f5e;
+    text-shadow: 0 2px 6px #000;
+    pointer-events: none;
+    animation: floatUp 0.9s ease-out forwards;
+    z-index: 50;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, -20%) scale(0.8); }
+    100% { opacity: 0; transform: translate(-50%, -110%) scale(1.2); }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 敵ステータスバー -->
+  <div class="status-bar">
+    <div id="enemyLeader" class="leader-box enemy-leader">
+      <span>👾 <strong id="enemyName"></strong></span>
+      <span class="hp-badge">HP: <span id="enemyHp"></span></span>
+    </div>
+    <div id="battleLog" class="log-box"></div>
+    <div>ターン <strong id="turnNum"></strong></div>
+  </div>
+
+  <!-- 敵フィールド（4スロット） -->
+  <div id="enemyField" class="field-row"></div>
+
+  <!-- 味方フィールド（4スロット） -->
+  <div id="playerField" class="field-row"></div>
+
+  <!-- 手札エリア -->
+  <div id="playerHand" class="hand-area"></div>
+
+  <!-- プレイヤーステータスバー -->
+  <div class="status-bar">
+    <div class="leader-box">
+      <span>🧙‍♂️ <strong>あなた</strong></span>
+      <span class="hp-badge">HP: <span id="playerHp"></span></span>
+      <span class="mana-badge">💎 マナ: <span id="playerMana"></span></span>
+    </div>
+    <button class="end-turn-btn" onclick="sendAction({action: 'END_TURN'})">ターン終了 ⏭️</button>
+  </div>
+
+<script>
+  const state = __GAME_STATE_JSON__;
+  const b = state.battle;
+  const elements = state.elements;
+
+  let dragPayload = null; // { type: 'HAND'|'FIELD', index: number }
+
+  // Python(Streamlit)へ行動データを送信
+  function sendAction(payload) {
+    const url = new URL(window.top.location.href);
+    url.searchParams.set("action_json", JSON.stringify(payload));
+    url.searchParams.set("action_id", Date.now().toString());
+    window.top.location.href = url.toString();
+  }
+
+  // カードDOM生成（GIFがある場合はimg表示、なければ属性アイコン）
+  function createCardElement(card, extraClass = "", draggable = false) {
+    const el = elements[card.element];
+    const div = document.createElement("div");
+    div.className = `card ${extraClass}`;
+    div.style.borderColor = el.color;
+    div.draggable = draggable;
+
+    const artHtml = card.gif_idle_data
+      ? `<img src="${card.gif_idle_data}" alt="${card.name}" />`
+      : `<span>${el.icon}</span>`;
+
+    div.innerHTML = `
+      <div class="card-header">
+        <span>${el.icon} ${el.name}</span>
+        <span>💎${card.cost}</span>
+      </div>
+      <div class="card-art">${artHtml}</div>
+      <div class="card-name" title="${card.ability_desc}">${card.name}</div>
+      <div class="card-stats">
+        <span class="atk">⚔️${card.attack}</span>
+        <span class="hp">❤️${card.hp}</span>
+      </div>
+    `;
+    return div;
+  }
+
+  function render() {
+    document.getElementById("enemyName").textContent = b.stage.name;
+    document.getElementById("enemyHp").textContent = `${b.enemy_hp} / ${b.enemy_max_hp}`;
+    document.getElementById("playerHp").textContent = `${b.player_hp} / ${b.player_max_hp}`;
+    document.getElementById("playerMana").textContent = `${b.player_mana} / ${b.player_max_mana}`;
+    document.getElementById("turnNum").textContent = b.turn;
+    document.getElementById("battleLog").textContent = b.log;
+
+    // 敵リーダーへのダイレクトアタック受付
+    const enemyLeader = document.getElementById("enemyLeader");
+    enemyLeader.ondragover = (e) => {
+      if (dragPayload && dragPayload.type === "FIELD") {
+        e.preventDefault();
+        enemyLeader.classList.add("drop-target");
+      }
+    };
+    enemyLeader.ondragleave = () => enemyLeader.classList.remove("drop-target");
+    enemyLeader.ondrop = (e) => {
+      e.preventDefault();
+      enemyLeader.classList.remove("drop-target");
+      if (dragPayload && dragPayload.type === "FIELD") {
+        sendAction({ action: "ATTACK", src_idx: dragPayload.index, target: "LEADER" });
+      }
+    };
+
+    // 敵フィールド描画
+    const enemyFieldEl = document.getElementById("enemyField");
+    enemyFieldEl.innerHTML = "";
+    b.enemy_field.forEach((unit, idx) => {
+      const slot = document.createElement("div");
+      slot.className = "slot";
+      if (unit) {
+        const cardEl = createCardElement(unit);
+        slot.appendChild(cardEl);
+        // 味方ユニットからのスワイプ攻撃受付
+        slot.ondragover = (e) => {
+          if (dragPayload && dragPayload.type === "FIELD") {
+            e.preventDefault();
+            slot.classList.add("drag-over");
+          }
+        };
+        slot.ondragleave = () => slot.classList.remove("drag-over");
+        slot.ondrop = (e) => {
+          e.preventDefault();
+          slot.classList.remove("drag-over");
+          if (dragPayload && dragPayload.type === "FIELD") {
+            sendAction({ action: "ATTACK", src_idx: dragPayload.index, target: idx });
+          }
+        };
+      }
+      enemyFieldEl.appendChild(slot);
+    });
+
+    // 味方フィールド描画
+    const playerFieldEl = document.getElementById("playerField");
+    playerFieldEl.innerHTML = "";
+    b.player_field.forEach((unit, idx) => {
+      const slot = document.createElement("div");
+      slot.className = "slot";
+      if (unit) {
+        const canAtk = !!unit.can_attack;
+        const cardEl = createCardElement(unit, canAtk ? "can-attack" : "", canAtk);
+        if (canAtk) {
+          cardEl.ondragstart = () => { dragPayload = { type: "FIELD", index: idx }; };
+          cardEl.ondragend = () => { dragPayload = null; };
+        }
+        slot.appendChild(cardEl);
+      } else {
+        // 手札からのドラッグ＆ドロップ召喚受付
+        slot.ondragover = (e) => {
+          if (dragPayload && dragPayload.type === "HAND") {
+            e.preventDefault();
+            slot.classList.add("drag-over");
+          }
+        };
+        slot.ondragleave = () => slot.classList.remove("drag-over");
+        slot.ondrop = (e) => {
+          e.preventDefault();
+          slot.classList.remove("drag-over");
+          if (dragPayload && dragPayload.type === "HAND") {
+            sendAction({ action: "SUMMON", hand_idx: dragPayload.index, slot_idx: idx });
+          }
+        };
+      }
+      playerFieldEl.appendChild(slot);
+    });
+
+    // 手札描画
+    const handEl = document.getElementById("playerHand");
+    handEl.innerHTML = "";
+    b.player_hand.forEach((card, idx) => {
+      const playable = b.player_mana >= card.cost;
+      const cardEl = createCardElement(card, `hand-card ${playable ? "" : "unplayable"}`, playable);
+      if (playable) {
+        cardEl.ondragstart = () => { dragPayload = { type: "HAND", index: idx }; };
+        cardEl.ondragend = () => { dragPayload = null; };
+      }
+      handEl.appendChild(cardEl);
+    });
+
+    // VFX演出再生（攻撃ヒット時のシェイク＆ダメージ数値ポップアップ）
+    if (b.vfx && b.vfx.type === "HIT") {
+      document.body.classList.add("shake");
+      const popup = document.createElement("div");
+      popup.className = "dmg-popup";
+      popup.textContent = b.vfx.eff === "WEAK" ? `WEAK! -${b.vfx.dmg}` : `-${b.vfx.dmg}`;
+      document.body.appendChild(popup);
+    }
+  }
+
+  render();
+</script>
+</body>
+</html>
