@@ -312,31 +312,44 @@ def render_deck_build():
 
 
 def render_battle():
-    # JS側からのアクション（クエリパラメータ経由）を受け取る
-    qp = st.query_params
-    if "action_json" in qp and "action_id" in qp:
-        act_id = qp["action_id"]
-        if act_id != st.session_state.last_action_id:
-            st.session_state.last_action_id = act_id
-            try:
-                action_payload = json.loads(qp["action_json"])
-                process_player_action(action_payload)
-            except json.JSONDecodeError:
-                pass
-            st.query_params.clear()
-            st.rerun()
-
     html_path = Path("frontend/battle_board.html")
     if not html_path.exists():
         st.error("frontend/battle_board.html が見つかりません。")
         return
+
+    # JSから送信されたアクションを受け取るための橋渡し用ウィジェット
+    if "pending_action_json" not in st.session_state:
+        st.session_state.pending_action_json = ""
+
+    def on_action_submit():
+        raw = st.session_state.get("pending_action_json", "")
+        if raw:
+            try:
+                action_payload = json.loads(raw)
+                process_player_action(action_payload)
+            except json.JSONDecodeError:
+                pass
+            st.session_state.pending_action_json = ""
+
+    st.text_input(
+        "action_payload",
+        key="pending_action_json",
+        label_visibility="collapsed",
+    )
+    st.button(
+        "apply_action",
+        key="apply_action_btn",
+        on_click=on_action_submit,
+    )
 
     html_template = html_path.read_text(encoding="utf-8")
     state_payload = {
         "battle": st.session_state.battle,
         "elements": ELEMENTS,
     }
-    rendered_html = html_template.replace("__GAME_STATE_JSON__", json.dumps(state_payload, ensure_ascii=False))
+    rendered_html = html_template.replace(
+        "__GAME_STATE_JSON__", json.dumps(state_payload, ensure_ascii=False)
+    )
     components.html(rendered_html, height=740, scrolling=False)
 
 
