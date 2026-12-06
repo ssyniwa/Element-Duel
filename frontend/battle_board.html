@@ -225,22 +225,33 @@
   let dragItem = null;
 
   function sendAction(payload) {
-    const encodedJson = encodeURIComponent(JSON.stringify(payload));
-    const actionId = Date.now().toString() + "_" + Math.random().toString(36).slice(2, 6);
-
-    // 親フレーム（Streamlit本体）のURLにクエリを付与してリロードさせる
+    const jsonStr = JSON.stringify(payload);
     try {
-      const parentUrl = new URL(window.parent.location.href);
-      parentUrl.searchParams.set("action_json", JSON.stringify(payload));
-      parentUrl.searchParams.set("action_id", actionId);
-      window.parent.location.href = parentUrl.toString();
-      return;
-    } catch (err) {
-      // クロスオリジン等で直接触れない場合のフォールバック
-      const curUrl = new URL(window.location.href);
-      curUrl.searchParams.set("action_json", JSON.stringify(payload));
-      curUrl.searchParams.set("action_id", actionId);
-      window.location.href = curUrl.toString();
+      const parentDoc = window.parent.document;
+      const inputs = parentDoc.querySelectorAll('input[aria-label="action_payload"]');
+      const buttons = parentDoc.querySelectorAll('button');
+
+      let targetInput = inputs.length > 0 ? inputs[0] : null;
+      let targetBtn = null;
+      for (const btn of buttons) {
+        if (btn.innerText && btn.innerText.includes("apply_action")) {
+          targetBtn = btn;
+          break;
+        }
+      }
+
+      if (targetInput && targetBtn) {
+        const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
+          window.parent.HTMLInputElement.prototype,
+          "value"
+        ).set;
+        nativeInputValueSetter.call(targetInput, jsonStr);
+        targetInput.dispatchEvent(new Event("input", { bubbles: true }));
+        targetBtn.click();
+        return;
+      }
+    } catch (e) {
+      console.error("親フレームへの送信に失敗しました:", e);
     }
   }
 
