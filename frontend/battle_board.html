@@ -456,9 +456,14 @@
     }
   }
 
-  document.getElementById("endTurnBtn").onclick = () => {
-    sendAction({ action: "END_TURN" });
-  };
+  const endTurnBtn = document.getElementById("endTurnBtn");
+  if (endTurnBtn) {
+    endTurnBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      sendAction({ action: "END_TURN" });
+    });
+  }
 
   render();
 </script>
