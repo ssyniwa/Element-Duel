@@ -17,7 +17,6 @@
     position: relative;
   }
 
-  /* スワイプ攻撃時の矢印オーバーレイ */
   #attackArrowSvg {
     position: fixed;
     inset: 0;
@@ -46,6 +45,7 @@
     border-radius: 8px;
     transition: all 0.2s ease;
     border: 2px solid transparent;
+    position: relative;
   }
   .enemy-leader.targetable,
   .enemy-leader.hover-target {
@@ -192,6 +192,34 @@
     cursor: pointer;
   }
 
+  /* アクションGIFオーバーレイ＆ダメージ演出 */
+  .action-gif-overlay {
+    position: absolute;
+    inset: -8px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 45;
+    pointer-events: none;
+    animation: actionFlash 0.85s ease-out forwards;
+  }
+  .action-gif-overlay img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .action-gif-overlay .fallback-icon {
+    font-size: 40px;
+  }
+  @keyframes actionFlash {
+    0% { opacity: 1; transform: scale(1.12); }
+    75% { opacity: 1; transform: scale(1.0); }
+    100% { opacity: 0; transform: scale(0.95); }
+  }
+
   @keyframes shake {
     0%, 100% { transform: translate(0, 0); }
     20% { transform: translate(-8px, 4px); }
@@ -203,20 +231,21 @@
 
   .dmg-popup {
     position: absolute;
-    top: 30%;
+    top: 22%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-size: 26px;
+    font-size: 24px;
     font-weight: 900;
     color: #f43f5e;
     text-shadow: 0 2px 6px #000;
     pointer-events: none;
     animation: floatUp 0.9s ease-out forwards;
-    z-index: 50;
+    z-index: 55;
+    white-space: nowrap;
   }
   @keyframes floatUp {
-    0% { opacity: 1; transform: translate(-50%, -20%) scale(0.8); }
-    100% { opacity: 0; transform: translate(-50%, -110%) scale(1.2); }
+    0% { opacity: 1; transform: translate(-50%, -15%) scale(0.85); }
+    100% { opacity: 0; transform: translate(-50%, -115%) scale(1.18); }
   }
 </style>
 </head>
@@ -258,8 +287,8 @@
   const b = state.battle;
   const elements = state.elements;
 
-  let selected = null;       // { mode: 'SUMMON', handIdx } | { mode: 'ATTACK', srcIdx }
-  let dragItem = null;       // { mode: 'SUMMON', handIdx } | { mode: 'ATTACK', srcIdx, startX, startY, moved }
+  let selected = null;
+  let dragItem = null;
 
   const attackLine = document.getElementById("attackLine");
 
@@ -315,7 +344,6 @@
   }
 
   function findAttackTargetAt(clientX, clientY) {
-    // 1. 敵フィールドのユニットスロット判定
     const enemySlots = document.querySelectorAll("#enemyField .slot");
     for (const slot of enemySlots) {
       const idx = Number(slot.dataset.enemyIdx);
@@ -325,7 +353,6 @@
         return { target: idx, el: slot };
       }
     }
-    // 2. 敵リーダー判定
     const enemyLeader = document.getElementById("enemyLeader");
     const lRect = enemyLeader.getBoundingClientRect();
     if (clientX >= lRect.left && clientX <= lRect.right && clientY >= lRect.top && clientY <= lRect.bottom) {
@@ -346,7 +373,7 @@
 
     div.innerHTML = `
       <div class="card-header">
-        <span>${el.icon} ${el.name}</span>
+        <span>${el.icon} ${card.name}</span>
         <span>💎${card.cost}</span>
       </div>
       <div class="card-art">${artHtml}</div>
@@ -357,6 +384,38 @@
       </div>
     `;
     return div;
+  }
+
+  function playHitVfx(vfx) {
+    document.body.classList.add("shake");
+    setTimeout(() => document.body.classList.remove("shake"), 380);
+
+    let targetContainer = null;
+    if (vfx.slot === "LEADER") {
+      targetContainer = document.getElementById("enemyLeader");
+    } else if (typeof vfx.slot === "number") {
+      targetContainer = document.querySelector(`#enemyField .slot[data-enemy-idx="${vfx.slot}"]`);
+    }
+    if (!targetContainer) return;
+
+    // gif_action_data のオーバーレイ演出
+    const overlay = document.createElement("div");
+    overlay.className = "action-gif-overlay";
+    overlay.innerHTML = vfx.action_gif_data
+      ? `<img src="${vfx.action_gif_data}" alt="action" />`
+      : `<span class="fallback-icon">${vfx.action_icon || "💥"}</span>`;
+    targetContainer.appendChild(overlay);
+
+    // ダメージ数値ポップアップ
+    const popup = document.createElement("div");
+    popup.className = "dmg-popup";
+    popup.textContent = vfx.eff === "WEAK" ? `WEAK! -${vfx.dmg}` : `-${vfx.dmg}`;
+    targetContainer.appendChild(popup);
+
+    setTimeout(() => {
+      overlay.remove();
+      popup.remove();
+    }, 900);
   }
 
   function render() {
@@ -374,7 +433,6 @@
         : b.log;
     document.getElementById("battleLog").textContent = hint;
 
-    // 敵リーダー
     const enemyLeader = document.getElementById("enemyLeader");
     enemyLeader.classList.toggle("targetable", selected?.mode === "ATTACK");
     enemyLeader.onclick = () => {
@@ -383,7 +441,6 @@
       }
     };
 
-    // 敵フィールド
     const enemyFieldEl = document.getElementById("enemyField");
     enemyFieldEl.innerHTML = "";
     b.enemy_field.forEach((unit, idx) => {
@@ -402,7 +459,6 @@
       enemyFieldEl.appendChild(slot);
     });
 
-    // 味方フィールド
     const playerFieldEl = document.getElementById("playerField");
     playerFieldEl.innerHTML = "";
     b.player_field.forEach((unit, idx) => {
@@ -415,7 +471,6 @@
         const cardEl = createCardElement(unit, `${canAtk ? "can-attack" : ""} ${isSel ? "selected" : ""}`);
 
         if (canAtk) {
-          // ポインター（マウス＆スワイプ/タッチ）による攻撃スワイプ＆クリック選択
           cardEl.addEventListener("pointerdown", (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -465,7 +520,6 @@
                 return;
               }
             }
-            // スワイプ先が敵でなければ選択状態を維持してクリック指定を待つ
             render();
           });
 
@@ -506,7 +560,6 @@
       playerFieldEl.appendChild(slot);
     });
 
-    // 手札
     const handEl = document.getElementById("playerHand");
     handEl.innerHTML = "";
     b.player_hand.forEach((card, idx) => {
@@ -537,11 +590,7 @@
     });
 
     if (b.vfx && b.vfx.type === "HIT") {
-      document.body.classList.add("shake");
-      const popup = document.createElement("div");
-      popup.className = "dmg-popup";
-      popup.textContent = b.vfx.eff === "WEAK" ? `WEAK! -${b.vfx.dmg}` : `-${b.vfx.dmg}`;
-      document.body.appendChild(popup);
+      playHitVfx(b.vfx);
     }
   }
 
