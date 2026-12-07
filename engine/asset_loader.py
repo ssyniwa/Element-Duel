@@ -19,50 +19,55 @@ class AssetLoader:
         self.base_dir = Path(base_dir)
         self.idle_dir = self.base_dir / "idle"
         self.action_dir = self.base_dir / "action"
-        self.optimize_enabled = optimize_enabled
-        self.target_size = target_size
-        self.max_colors = max_colors
-        self.frame_step = max(1, frame_step)
+        self.optimize_enabled = bool(optimize_enabled)
+
+        if isinstance(target_size, (list, tuple)) and len(target_size) == 2:
+            self.target_size = (int(target_size[0]), int(target_size[1]))
+        else:
+            self.target_size = (256, 256)
+
+        self.max_colors = int(max_colors)
+        self.frame_step = max(1, int(frame_step))
         self._cache: dict[tuple, Optional[str]] = {}
 
     def _compress_gif_bytes(self, file_path: Path) -> bytes:
-    """各フレームをリサイズ・減色・間引きしてGIFバイト列へ変換する"""
-    with Image.open(file_path) as im:
-        quantized_frames = []
-        durations = []
+        """各フレームをリサイズ・減色・間引きしてGIFバイト列へ変換する"""
+        with Image.open(file_path) as im:
+            quantized_frames = []
+            durations = []
 
-        for idx, frame in enumerate(ImageSequence.Iterator(im)):
-            if idx % self.frame_step != 0:
-                continue
+            for idx, frame in enumerate(ImageSequence.Iterator(im)):
+                if idx % self.frame_step != 0:
+                    continue
 
-            dur = int(frame.info.get("duration", 80)) * self.frame_step
-            durations.append(max(30, dur))
+                dur = int(frame.info.get("duration", 80)) * self.frame_step
+                durations.append(max(30, dur))
 
-            rgba = frame.convert("RGBA").resize(
-                self.target_size, Image.Resampling.LANCZOS
+                rgba = frame.convert("RGBA").resize(
+                    self.target_size, Image.Resampling.LANCZOS
+                )
+                q_frame = rgba.quantize(
+                    colors=self.max_colors,
+                    method=Image.Quantize.FASTOCTREE,
+                    dither=Image.Dither.FLOYDSTEINBERG,
+                )
+                quantized_frames.append(q_frame)
+
+            if not quantized_frames:
+                return file_path.read_bytes()
+
+            buf = io.BytesIO()
+            quantized_frames[0].save(
+                buf,
+                format="GIF",
+                save_all=True,
+                append_images=quantized_frames[1:],
+                duration=durations,
+                loop=0,
+                optimize=True,
+                disposal=2,
             )
-            q_frame = rgba.quantize(
-                colors=self.max_colors,
-                method=Image.Quantize.FASTOCTREE,
-                dither=Image.Dither.FLOYDSTEINBERG,
-            )
-            quantized_frames.append(q_frame)
-
-        if not quantized_frames:
-            return file_path.read_bytes()
-
-        buf = io.BytesIO()
-        quantized_frames[0].save(
-            buf,
-            format="GIF",
-            save_all=True,
-            append_images=quantized_frames[1:],
-            duration=durations,
-            loop=0,
-            optimize=True,
-            disposal=2,
-        )
-        return buf.getvalue()
+            return buf.getvalue()
 
     def _encode_gif(self, file_path: Path) -> Optional[str]:
         cache_key = (
