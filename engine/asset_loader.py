@@ -1,19 +1,75 @@
 import base64
+import io
 from pathlib import Path
 from typing import Optional
+from PIL import Image, ImageSequence
 
 
 class AssetLoader:
-    """Geminiで生成したGIFアニメーション画像を読み込み、Data URI（Base64）へ変換するローダー"""
+    """Geminiで生成したGIFアニメーション画像を軽量化・Base64変換して提供するローダー"""
 
-    def __init__(self, base_dir: str | Path = "assets/gifs"):
+    def __init__(
+        self,
+        base_dir: str | Path = "assets/gifs",
+        optimize_enabled: bool = True,
+        target_size: tuple[int, int] = (256, 256),
+        max_colors: int = 128,
+        frame_step: int = 2,
+    ):
         self.base_dir = Path(base_dir)
         self.idle_dir = self.base_dir / "idle"
         self.action_dir = self.base_dir / "action"
-        self._cache: dict[str, Optional[str]] = {}
+        self.optimize_enabled = optimize_enabled
+        self.target_size = target_size
+        self.max_colors = max_colors
+        self.frame_step = max(1, frame_step)
+        self._cache: dict[tuple, Optional[str]] = {}
+
+    def _compress_gif_bytes(self, file_path: Path) -> bytes:
+        """Pillowを用いてGIFをリサイズ・色数削減・フレーム間引きして最適化する"""
+        with Image.open(file_path) as im:
+            frames = []
+            durations = []
+
+            for idx, frame in enumerate(ImageSequence.Iterator(im)):
+                if idx % self.frame_step != 0:
+                    continue
+
+                dur = frame.info.get("duration", 80) * self.frame_step
+                durations.append(max(30, dur))
+
+                rgba = frame.convert("RGBA").resize(
+                    self.target_size, Image.Resampling.LANCZOS
+                )
+                quantized = rgba.quantize(
+                    colors=self.max_colors, method=Image.Quantize.FASTOCTREE
+                )
+                frames.append(quantized)
+
+            if not frames:
+                return file_path.read_bytes()
+
+            buf = io.BytesIO()
+            frames[0].save(
+                buf,
+                format="GIF",
+                save_all=True,
+                append_images=frames[1:],
+                duration=durations,
+                loop=0,
+                optimize=True,
+                disposal=2,
+            )
+            return buf.getvalue()
 
     def _encode_gif(self, file_path: Path) -> Optional[str]:
-        cache_key = str(file_path.resolve())
+        cache_key = (
+            str(file_path.resolve()),
+            self.optimize_enabled,
+            self.target_size,
+            self.max_colors,
+            self.frame_step,
+        )
         if cache_key in self._cache:
             return self._cache[cache_key]
 
@@ -21,7 +77,11 @@ class AssetLoader:
             self._cache[cache_key] = None
             return None
 
-        raw_bytes = file_path.read_bytes()
+        if self.optimize_enabled:
+            raw_bytes = self._compress_gif_bytes(file_path)
+        else:
+            raw_bytes = file_path.read_bytes()
+
         encoded = base64.b64encode(raw_bytes).decode("ascii")
         data_uri = f"data:image/gif;base64,{encoded}"
         self._cache[cache_key] = data_uri
