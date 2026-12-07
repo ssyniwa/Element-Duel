@@ -26,7 +26,7 @@ class AssetLoader:
         self._cache: dict[tuple, Optional[str]] = {}
 
     def _compress_gif_bytes(self, file_path: Path) -> bytes:
-        """アニメーション全体で共通パレットを使い、色の滲み・チラつきを抑えつつ軽量化する"""
+        """共通パレットを使って色滲みを抑えつつGIFを軽量化する"""
         with Image.open(file_path) as im:
             resized_frames = []
             durations = []
@@ -46,18 +46,19 @@ class AssetLoader:
             if not resized_frames:
                 return file_path.read_bytes()
 
-            # 1フレーム目から基準パレットを作成（色滲み防止のためディザリングを控えめに設定）
+            # 1フレーム目からパレット画像（Pモード）を作成し、その .palette 属性を取り出す
             base_palette_img = resized_frames[0].quantize(
                 colors=self.max_colors,
                 method=Image.Quantize.FASTOCTREE,
                 dither=Image.Dither.NONE,
             )
+            palette_obj = base_palette_img.palette
 
             quantized_frames = []
             for rgba in resized_frames:
-                # 各フレームを共通パレットへマッピング
+                # RGBA（非Pモード）画像に対して palette_obj を指定して量子化
                 q_frame = rgba.quantize(
-                    palette=base_palette_img,
+                    palette=palette_obj,
                     dither=Image.Dither.FLOYDSTEINBERG,
                 )
                 quantized_frames.append(q_frame)
