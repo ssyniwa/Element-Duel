@@ -26,55 +26,43 @@ class AssetLoader:
         self._cache: dict[tuple, Optional[str]] = {}
 
     def _compress_gif_bytes(self, file_path: Path) -> bytes:
-        """共通パレットを使って色滲みを抑えつつGIFを軽量化する"""
-        with Image.open(file_path) as im:
-            resized_frames = []
-            durations = []
+    """各フレームをリサイズ・減色・間引きしてGIFバイト列へ変換する"""
+    with Image.open(file_path) as im:
+        quantized_frames = []
+        durations = []
 
-            for idx, frame in enumerate(ImageSequence.Iterator(im)):
-                if idx % self.frame_step != 0:
-                    continue
+        for idx, frame in enumerate(ImageSequence.Iterator(im)):
+            if idx % self.frame_step != 0:
+                continue
 
-                dur = int(frame.info.get("duration", 80)) * self.frame_step
-                durations.append(max(30, dur))
+            dur = int(frame.info.get("duration", 80)) * self.frame_step
+            durations.append(max(30, dur))
 
-                rgba = frame.convert("RGBA").resize(
-                    self.target_size, Image.Resampling.LANCZOS
-                )
-                resized_frames.append(rgba)
-
-            if not resized_frames:
-                return file_path.read_bytes()
-
-            # 1フレーム目からパレット画像（Pモード）を作成し、その .palette 属性を取り出す
-            base_palette_img = resized_frames[0].quantize(
+            rgba = frame.convert("RGBA").resize(
+                self.target_size, Image.Resampling.LANCZOS
+            )
+            q_frame = rgba.quantize(
                 colors=self.max_colors,
                 method=Image.Quantize.FASTOCTREE,
-                dither=Image.Dither.NONE,
+                dither=Image.Dither.FLOYDSTEINBERG,
             )
-            palette_obj = base_palette_img.palette
+            quantized_frames.append(q_frame)
 
-            quantized_frames = []
-            for rgba in resized_frames:
-                # RGBA（非Pモード）画像に対して palette_obj を指定して量子化
-                q_frame = rgba.quantize(
-                    palette=palette_obj,
-                    dither=Image.Dither.FLOYDSTEINBERG,
-                )
-                quantized_frames.append(q_frame)
+        if not quantized_frames:
+            return file_path.read_bytes()
 
-            buf = io.BytesIO()
-            quantized_frames[0].save(
-                buf,
-                format="GIF",
-                save_all=True,
-                append_images=quantized_frames[1:],
-                duration=durations,
-                loop=0,
-                optimize=True,
-                disposal=2,
-            )
-            return buf.getvalue()
+        buf = io.BytesIO()
+        quantized_frames[0].save(
+            buf,
+            format="GIF",
+            save_all=True,
+            append_images=quantized_frames[1:],
+            duration=durations,
+            loop=0,
+            optimize=True,
+            disposal=2,
+        )
+        return buf.getvalue()
 
     def _encode_gif(self, file_path: Path) -> Optional[str]:
         cache_key = (
