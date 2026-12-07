@@ -54,8 +54,19 @@ def load_stages() -> list[dict]:
 
 
 @st.cache_resource
-def get_asset_loader() -> AssetLoader:
-    return AssetLoader(base_dir="assets/gifs")
+def get_asset_loader(
+    optimize_enabled: bool = True,
+    target_size: tuple[int, int] = (256, 256),
+    max_colors: int = 128,
+    frame_step: int = 2,
+) -> AssetLoader:
+    return AssetLoader(
+        base_dir="assets/gifs",
+        optimize_enabled=optimize_enabled,
+        target_size=target_size,
+        max_colors=max_colors,
+        frame_step=frame_step,
+    )
 
 
 def build_default_deck(raw_cards: list[dict], size: int = 20) -> list[str]:
@@ -82,7 +93,14 @@ def init_session():
         st.session_state.debug_placeholder_gif = False
     if "pending_action_json" not in st.session_state:
         st.session_state.pending_action_json = ""
-
+    if "gif_optimize" not in st.session_state:
+        st.session_state.gif_optimize = True
+    if "gif_size" not in st.session_state:
+        st.session_state.gif_size = (256, 256)
+    if "gif_colors" not in st.session_state:
+        st.session_state.gif_colors = 128
+    if "gif_step" not in st.session_state:
+        st.session_state.gif_step = 2
 
 def start_battle(stage_id: int):
     raw_cards = load_raw_cards()
@@ -93,7 +111,12 @@ def start_battle(stage_id: int):
     deck_ids = st.session_state.deck if st.session_state.deck else build_default_deck(raw_cards, 20)
 
     engine = BattleEngine(
-        asset_loader=get_asset_loader(),
+        asset_loader=get_asset_loader(
+            optimize_enabled=st.session_state.gif_optimize,
+            target_size=st.session_state.gif_size,
+            max_colors=st.session_state.gif_colors,
+            frame_step=st.session_state.gif_step,
+        ),
         use_placeholder_gif=st.session_state.debug_placeholder_gif,
     )
     st.session_state.battle = engine.create_battle(
@@ -113,7 +136,12 @@ def process_player_action(action_data: dict):
     raw_cards = load_raw_cards()
     cards_map = {c["card_id"]: CardDefinition.from_dict(c) for c in raw_cards}
     engine = BattleEngine(
-        asset_loader=get_asset_loader(),
+        asset_loader=get_asset_loader(
+            optimize_enabled=st.session_state.gif_optimize,
+            target_size=st.session_state.gif_size,
+            max_colors=st.session_state.gif_colors,
+            frame_step=st.session_state.gif_step,
+        ),
         use_placeholder_gif=st.session_state.debug_placeholder_gif,
     )
 
@@ -157,7 +185,7 @@ def process_player_action(action_data: dict):
 
 def render_sidebar():
     with st.sidebar:
-        st.header("🛠️ デバッグ設定")
+        st.header("🛠️ デバッグ・画像設定")
         st.session_state.debug_unlock_all = st.checkbox(
             "全10ステージ解放", value=st.session_state.debug_unlock_all
         )
@@ -167,10 +195,34 @@ def render_sidebar():
         st.session_state.debug_placeholder_gif = st.checkbox(
             "GIF未読込表示切替（プレースホルダー）", value=st.session_state.debug_placeholder_gif
         )
+
+        st.markdown("---")
+        st.subheader("🎞️ GIF自動軽量化")
+        st.session_state.gif_optimize = st.checkbox(
+            "自動軽量化を有効にする", value=st.session_state.gif_optimize
+        )
+        size_label = st.selectbox(
+            "リサイズ解像度",
+            options=["256x256 (正方形)", "300x200 (横長)", "192x192 (超軽量)"],
+            index=0,
+        )
+        size_map = {
+            "256x256 (正方形)": (256, 256),
+            "300x200 (横長)": (300, 200),
+            "192x192 (超軽量)": (192, 192),
+        }
+        st.session_state.gif_size = size_map[size_label]
+        st.session_state.gif_colors = st.select_slider(
+            "色数制限", options=[64, 128, 256], value=st.session_state.gif_colors
+        )
+        st.session_state.gif_step = st.select_slider(
+            "フレーム間引き（1=全フレーム, 2=半分）", options=[1, 2, 3], value=st.session_state.gif_step
+        )
+
+        st.markdown("---")
         if st.button("タイトルへ戻る", use_container_width=True):
             st.session_state.screen = "TITLE"
             st.rerun()
-
 
 def render_title():
     st.markdown(
@@ -222,7 +274,12 @@ def render_deck_build():
     st.subheader("🃏 デッキ編成（全7属性から20枚選択）")
     raw_cards = load_raw_cards()
     cards_by_id = {c["card_id"]: c for c in raw_cards}
-    loader = get_asset_loader()
+    loader = get_asset_loader(
+        optimize_enabled=st.session_state.gif_optimize,
+        target_size=st.session_state.gif_size,
+        max_colors=st.session_state.gif_colors,
+        frame_step=st.session_state.gif_step,
+    )
 
     selected_el = st.selectbox(
         "属性フィルター",
