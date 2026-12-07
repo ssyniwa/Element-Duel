@@ -31,7 +31,9 @@ class AssetLoader:
         self._cache: dict[tuple, Optional[str]] = {}
 
     def _compress_gif_bytes(self, file_path: Path) -> bytes:
-        """各フレームをリサイズ・減色・間引きしてGIFバイト列へ変換する"""
+        """実写風GIFの色滲みを抑えつつ、リサイズ・減色・間引きを行う"""
+        bg_color = (15, 23, 42, 255)  # バトル背景に合わせた暗色 (#0f172a)
+
         with Image.open(file_path) as im:
             quantized_frames = []
             durations = []
@@ -43,10 +45,14 @@ class AssetLoader:
                 dur = int(frame.info.get("duration", 80)) * self.frame_step
                 durations.append(max(30, dur))
 
-                rgba = frame.convert("RGBA").resize(
+                rgba = frame.convert("RGBA")
+                canvas = Image.new("RGBA", rgba.size, bg_color)
+                composited = Image.alpha_composite(canvas, rgba)
+
+                resized = composited.resize(
                     self.target_size, Image.Resampling.LANCZOS
                 )
-                q_frame = rgba.quantize(
+                q_frame = resized.quantize(
                     colors=self.max_colors,
                     method=Image.Quantize.FASTOCTREE,
                     dither=Image.Dither.FLOYDSTEINBERG,
