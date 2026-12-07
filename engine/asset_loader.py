@@ -26,35 +26,48 @@ class AssetLoader:
         self._cache: dict[tuple, Optional[str]] = {}
 
     def _compress_gif_bytes(self, file_path: Path) -> bytes:
-        """Pillowを用いてGIFをリサイズ・色数削減・フレーム間引きして最適化する"""
+        """アニメーション全体で共通パレットを使い、色の滲み・チラつきを抑えつつ軽量化する"""
         with Image.open(file_path) as im:
-            frames = []
+            resized_frames = []
             durations = []
 
             for idx, frame in enumerate(ImageSequence.Iterator(im)):
                 if idx % self.frame_step != 0:
                     continue
 
-                dur = frame.info.get("duration", 80) * self.frame_step
+                dur = int(frame.info.get("duration", 80)) * self.frame_step
                 durations.append(max(30, dur))
 
                 rgba = frame.convert("RGBA").resize(
                     self.target_size, Image.Resampling.LANCZOS
                 )
-                quantized = rgba.quantize(
-                    colors=self.max_colors, method=Image.Quantize.FASTOCTREE
-                )
-                frames.append(quantized)
+                resized_frames.append(rgba)
 
-            if not frames:
+            if not resized_frames:
                 return file_path.read_bytes()
 
+            # 1フレーム目から基準パレットを作成（色滲み防止のためディザリングを控えめに設定）
+            base_palette_img = resized_frames[0].quantize(
+                colors=self.max_colors,
+                method=Image.Quantize.FASTOCTREE,
+                dither=Image.Dither.NONE,
+            )
+
+            quantized_frames = []
+            for rgba in resized_frames:
+                # 各フレームを共通パレットへマッピング
+                q_frame = rgba.quantize(
+                    palette=base_palette_img,
+                    dither=Image.Dither.FLOYDSTEINBERG,
+                )
+                quantized_frames.append(q_frame)
+
             buf = io.BytesIO()
-            frames[0].save(
+            quantized_frames[0].save(
                 buf,
                 format="GIF",
                 save_all=True,
-                append_images=frames[1:],
+                append_images=quantized_frames[1:],
                 duration=durations,
                 loop=0,
                 optimize=True,
