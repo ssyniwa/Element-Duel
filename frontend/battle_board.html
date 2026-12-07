@@ -361,13 +361,14 @@
     return null;
   }
 
-  function createCardElement(card, extraClass = "") {
+  function createCardElement(card, extraClass = "", showGif = false) {
     const el = elements[card.element] || { name: card.element, icon: "✨", color: "#64748b" };
     const div = document.createElement("div");
     div.className = `card ${extraClass}`;
     div.style.borderColor = el.color;
 
-    const artHtml = card.gif_idle_data
+    // 召喚済み（showGif=true）かつGIFデータがある場合のみGIF画像を表示し、手札等は属性アイコンを表示
+    const artHtml = showGif && card.gif_idle_data
       ? `<img src="${card.gif_idle_data}" alt="${card.name}" />`
       : `<span>${el.icon}</span>`;
 
@@ -385,7 +386,6 @@
     `;
     return div;
   }
-
   function playHitVfx(vfx) {
     document.body.classList.add("shake");
     setTimeout(() => document.body.classList.remove("shake"), 380);
@@ -441,6 +441,7 @@
       }
     };
 
+    // 敵フィールド（召喚済みユニットなので showGif = true）
     const enemyFieldEl = document.getElementById("enemyField");
     enemyFieldEl.innerHTML = "";
     b.enemy_field.forEach((unit, idx) => {
@@ -448,7 +449,7 @@
       slot.className = "slot";
       slot.dataset.enemyIdx = String(idx);
       if (unit) {
-        const cardEl = createCardElement(unit, selected?.mode === "ATTACK" ? "targetable" : "");
+        const cardEl = createCardElement(unit, selected?.mode === "ATTACK" ? "targetable" : "", true);
         slot.appendChild(cardEl);
         slot.onclick = () => {
           if (selected?.mode === "ATTACK") {
@@ -459,6 +460,7 @@
       enemyFieldEl.appendChild(slot);
     });
 
+    // 味方フィールド（召喚済みユニットなので showGif = true）
     const playerFieldEl = document.getElementById("playerField");
     playerFieldEl.innerHTML = "";
     b.player_field.forEach((unit, idx) => {
@@ -468,7 +470,12 @@
       if (unit) {
         const canAtk = !!unit.can_attack;
         const isSel = selected?.mode === "ATTACK" && selected.srcIdx === idx;
-        const cardEl = createCardElement(unit, `${canAtk ? "can-attack" : ""} ${isSel ? "selected" : ""}`);
+        const cardEl = createCardElement(
+          unit,
+          `${canAtk ? "can-attack" : ""} ${isSel ? "selected" : ""}`,
+          true
+        );
+        
 
         if (canAtk) {
           cardEl.addEventListener("pointerdown", (e) => {
@@ -560,6 +567,7 @@
       playerFieldEl.appendChild(slot);
     });
 
+    // 手札（手札中は属性アイコン表示のため showGif = false）
     const handEl = document.getElementById("playerHand");
     handEl.innerHTML = "";
     b.player_hand.forEach((card, idx) => {
@@ -567,8 +575,10 @@
       const isSel = selected?.mode === "SUMMON" && selected.handIdx === idx;
       const cardEl = createCardElement(
         card,
-        `hand-card ${playable ? "" : "unplayable"} ${isSel ? "selected" : ""}`
+        `hand-card ${playable ? "" : "unplayable"} ${isSel ? "selected" : ""}`,
+        false
       );
+      
       cardEl.draggable = playable;
 
       if (playable) {
