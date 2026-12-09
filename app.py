@@ -79,7 +79,31 @@ def build_default_deck(raw_cards: list[dict], size: int = 20) -> list[str]:
     if not raw_cards:
         return []
     return [raw_cards[i % len(raw_cards)]["card_id"] for i in range(size)]
+def build_enemy_deck_entries(
+    stage_info: dict,
+    enemy_cards_map: dict[str, dict],
+    fallback_cards_map: dict[str, CardDefinition],
+    loader: AssetLoader,
+) -> tuple[list[dict], dict[str, CardDefinition]]:
+    """ステージ固有の敵デッキリストと、敵カードID→CardDefinition辞書を返す"""
+    deck_ids = stage_info.get("deck") or []
+    enemy_card_defs: dict[str, CardDefinition] = {}
+    enemy_image_map: dict[str, str | None] = {}
 
+    for cid in deck_ids:
+        if cid in enemy_cards_map:
+            raw = dict(enemy_cards_map[cid])
+            # CardDefinition が gif_idle / gif_action を期待する場合は空文字で補完
+            raw.setdefault("gif_idle", "")
+            raw.setdefault("gif_action", "")
+            card_def = CardDefinition.from_dict(raw)
+            enemy_card_defs[cid] = card_def
+            enemy_image_map[cid] = loader.get_enemy_card_image(raw.get("image", ""))
+        elif cid in fallback_cards_map:
+            enemy_card_defs[cid] = fallback_cards_map[cid]
+            enemy_image_map[cid] = None
+
+    return deck_ids, enemy_card_defs, enemy_image_map
 
 def init_session():
     raw_cards = load_raw_cards()
@@ -110,7 +134,9 @@ def init_session():
 
 def start_battle(stage_id: int):
     raw_cards = load_raw_cards()
-    cards_map = {c["card_id"]: CardDefinition.from_dict(c) for c in raw_cards}
+    player_cards_map = {c["card_id"]: CardDefinition.from_dict(c) for c in raw_cards}
+    enemy_cards_map = {c["card_id"]: c for c in load_enemy_cards()}
+
     stages_map = {s["id"]: s for s in load_stages()}
     stage_info = stages_map.get(stage_id, DEFAULT_STAGES[0])
 
@@ -127,12 +153,39 @@ def start_battle(stage_id: int):
         asset_loader=loader,
         use_placeholder_gif=st.session_state.debug_placeholder_gif,
     )
+
+    enemy_deck_ids, enemy_card_defs, enemy_image_map = build_enemy_deck_entries(
+        stage_info=stage_info,
+        enemy_cards_map=enemy_cards_map,
+        fallback_cards_map=player_cards_map,
+        loader=loader,
+    )
+
+    # 敵カードIDが衝突しないように結合した辞書を渡す
+    combined_cards_map = {**player_cards_map, **enemy_card_defs}
+
+    # create_battle が enemy_deck_ids 引数に対応している場合:
     battle_state = engine.create_battle(
         stage_info=stage_info,
         player_deck_ids=deck_ids,
-        cards_map=cards_map,
+        cards_map=combined_cards_map,
         infinite_mana=st.session_state.debug_infinite_mana,
+        enemy_deck_ids=enemy_deck_ids if enemy_deck_ids else None,
     )
+
+    # 敵の手札・デッキ・場に存在するユニットへ .jpg 画像データを付与
+    def attach_enemy_jpg(unit_or_card: dict | None) -> dict | None:
+        if not unit_or_card:
+            return unit_or_card
+        cid = unit_or_card.get("card_id", "")
+        if cid in enemy_image_map and enemy_image_map[cid]:
+            unit_or_card["card_image_data"] = enemy_image_map[cid]
+        return unit_or_card
+
+    battle_state["enemy_hand"] = [attach_enemy_jpg(c) for c in battle_state.get("enemy_hand", [])]
+    battle_state["enemy_deck"] = [attach_enemy_jpg(c) for c in battle_state.get("enemy_deck", [])]
+    battle_state["enemy_field"] = [attach_enemy_jpg(u) for u in battle_state.get("enemy_field", [])]
+
     battle_state["player_image_data"] = loader.get_player_image("player.jpg")
     battle_state["enemy_image_data"] = loader.get_enemy_image(
         stage_info["id"], stage_info.get("image")
