@@ -110,21 +110,25 @@ def start_battle(stage_id: int):
 
     deck_ids = st.session_state.deck if st.session_state.deck else build_default_deck(raw_cards, 20)
 
-    engine = BattleEngine(
-        asset_loader=get_asset_loader(
-            optimize_enabled=st.session_state.gif_optimize,
-            target_size=st.session_state.gif_size,
-            max_colors=st.session_state.gif_colors,
-            frame_step=st.session_state.gif_step,
-        ),
-        use_placeholder_gif=st.session_state.debug_placeholder_gif,
+    # start_battle() 内
+    loader = get_asset_loader(
+        optimize_enabled=st.session_state.get("gif_optimize", True),
+        width=w,
+        height=h,
+        max_colors=st.session_state.get("gif_colors", 128),
+        frame_step=st.session_state.get("gif_step", 2),
     )
-    st.session_state.battle = engine.create_battle(
+    battle_state = engine.create_battle(
         stage_info=stage_info,
         player_deck_ids=deck_ids,
         cards_map=cards_map,
         infinite_mana=st.session_state.debug_infinite_mana,
     )
+    battle_state["player_image_data"] = loader.get_player_image("player.jpg")
+    battle_state["enemy_image_data"] = loader.get_enemy_image(
+        stage_info["id"], stage_info.get("image")
+    )
+    st.session_state.battle = battle_state
     st.session_state.screen = "BATTLE"
 
 
