@@ -165,13 +165,21 @@ def start_battle(stage_id: int):
     combined_cards_map = {**player_cards_map, **enemy_card_defs}
 
     # create_battle が enemy_deck_ids 引数に対応している場合:
-    battle_state = engine.create_battle(
-        stage_info=stage_info,
-        player_deck_ids=deck_ids,
-        cards_map=combined_cards_map,
-        infinite_mana=st.session_state.debug_infinite_mana,
-        enemy_deck_ids=enemy_deck_ids if enemy_deck_ids else None,
-    )
+    try:
+        battle_state = engine.create_battle(
+            stage_info=stage_info,
+            player_deck_ids=deck_ids,
+            cards_map=combined_cards_map,
+            infinite_mana=st.session_state.debug_infinite_mana,
+            enemy_deck_ids=enemy_deck_ids if enemy_deck_ids else None,
+        )
+    except TypeError:
+        battle_state = engine.create_battle(
+            stage_info=stage_info,
+            player_deck_ids=deck_ids,
+            cards_map=combined_cards_map,
+            infinite_mana=st.session_state.debug_infinite_mana,
+        )
 
     # 敵の手札・デッキ・場に存在するユニットへ .jpg 画像データを付与
     def attach_enemy_jpg(unit_or_card: dict | None) -> dict | None:
