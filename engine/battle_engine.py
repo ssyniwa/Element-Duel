@@ -13,24 +13,38 @@ class BattleEngine:
 
     def create_battle(
         self,
-        stage_info: dict[str, Any],
+        stage_info: dict,
         player_deck_ids: list[str],
         cards_map: dict[str, CardDefinition],
         infinite_mana: bool = False,
-    ) -> dict[str, Any]:
-        """プレイヤー先行で新規バトル状態を初期化する"""
-        player_units = []
-        for i, cid in enumerate(player_deck_ids):
-            if cid in cards_map:
-                card = cards_map[cid]
-                unit = UnitInstance.from_card(
-                    card=card,
-                    uid=f"p_{i}",
-                    gif_idle_data=self.asset_loader.get_idle_gif(card.gif_idle, self.use_placeholder_gif),
-                    gif_action_data=self.asset_loader.get_action_gif(card.gif_action, self.use_placeholder_gif),
-                )
-                player_units.append(unit.to_dict())
-        random.shuffle(player_units)
+        enemy_deck_ids: list[str] | None = None,
+    ) -> dict:
+        # プレイヤーデッキ構築（既存ロジック）
+        player_deck = [
+            self._build_card_instance(cards_map[cid])
+            for cid in player_deck_ids
+            if cid in cards_map
+        ]
+        random.shuffle(player_deck)
+
+        # 敵デッキ構築：stageごとの enemy_deck_ids があれば優先使用
+        source_enemy_ids = enemy_deck_ids if enemy_deck_ids else stage_info.get("deck") or []
+        enemy_deck = [
+            self._build_card_instance(cards_map[cid])
+            for cid in source_enemy_ids
+            if cid in cards_map
+        ]
+        if not enemy_deck:
+            # 万が一空だった場合のフォールバック
+            fallback_ids = list(cards_map.keys())
+            if fallback_ids:
+                enemy_deck = [
+                    self._build_card_instance(cards_map[fallback_ids[i % len(fallback_ids)]])
+                    for i in range(20)
+                ]
+        random.shuffle(enemy_deck)
+
+        # 以降、初期手札ドローや初期フィールド・HPなどの既存処理を続けて return state
 
         enemy_deck_ids = stage_info.get("deck") or list(cards_map.keys())
         enemy_units = []
