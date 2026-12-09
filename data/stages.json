@@ -2,147 +2,155 @@
   {
     "id": 1,
     "name": "見習い召喚士・ルカ",
+    "image": "stage_01.jpg",
     "theme": "火・風",
     "hp": 25,
-    "passive_desc": "初級戦術：火と風の精霊・モンスターを中心に展開する。",
-    "description": "基本的なモンスター召喚中心のチュートリアル的相手。",
+    "passive_desc": "初級戦術：火精霊と風獣の軽快な連携で攻める。",
+    "description": "基本操作と属性相性を学ぶ最初の相手。",
     "deck": [
-      "FIRE_SP_01", "FIRE_SP_01", "FIRE_MN_01", "FIRE_MN_01",
-      "WIND_SP_01", "WIND_SP_01", "WIND_MN_01", "WIND_MN_01",
-      "FIRE_SP_01", "WIND_SP_01", "FIRE_MN_01", "WIND_MN_01",
-      "FIRE_SP_01", "WIND_SP_01", "FIRE_WP_01", "WIND_WP_01",
-      "FIRE_SP_01", "WIND_SP_01", "FIRE_MN_01", "WIND_MN_01"
+      "ENEMY_S01_A", "ENEMY_S01_A", "ENEMY_S01_A", "ENEMY_S01_A", "ENEMY_S01_A",
+      "ENEMY_S01_A", "ENEMY_S01_A", "ENEMY_S01_A", "ENEMY_S01_A", "ENEMY_S01_A",
+      "ENEMY_S01_B", "ENEMY_S01_B", "ENEMY_S01_B", "ENEMY_S01_B", "ENEMY_S01_B",
+      "ENEMY_S01_B", "ENEMY_S01_B", "ENEMY_S01_B", "ENEMY_S01_B", "ENEMY_S01_B"
     ]
   },
   {
     "id": 2,
     "name": "森林の守護者・エルダ",
+    "image": "stage_02.jpg",
     "theme": "土・水",
     "hp": 30,
-    "passive_desc": "大地の護り：高耐久の土・水ユニットで粘り強く戦う。",
-    "description": "守護持ちの土・水ユニットと高い耐久力で長期戦を狙う。",
+    "passive_desc": "森の防壁：高HPの土ユニットと水精霊で粘り強く戦う。",
+    "description": "硬い守護ユニットをどう突破するかが鍵となるステージ。",
     "deck": [
-      "EARTH_SP_01", "EARTH_SP_01", "EARTH_MN_01", "EARTH_MN_01", "EARTH_WP_01",
-      "WATER_SP_01", "WATER_SP_01", "WATER_MN_01", "WATER_MN_01", "WATER_WP_01",
-      "EARTH_MN_01", "WATER_MN_01", "EARTH_SP_01", "WATER_SP_01", "EARTH_WP_01",
-      "WATER_WP_01", "EARTH_MN_01", "WATER_MN_01", "EARTH_SP_01", "WATER_SP_01"
+      "ENEMY_S02_A", "ENEMY_S02_A", "ENEMY_S02_A", "ENEMY_S02_A", "ENEMY_S02_A",
+      "ENEMY_S02_A", "ENEMY_S02_A", "ENEMY_S02_A", "ENEMY_S02_A", "ENEMY_S02_A",
+      "ENEMY_S02_B", "ENEMY_S02_B", "ENEMY_S02_B", "ENEMY_S02_B", "ENEMY_S02_B",
+      "ENEMY_S02_B", "ENEMY_S02_B", "ENEMY_S02_B", "ENEMY_S02_B", "ENEMY_S02_B"
     ]
   },
   {
     "id": 3,
     "name": "迅雷の機巧師・ボルト",
+    "image": "stage_03.jpg",
     "theme": "雷・兵器",
     "hp": 30,
-    "passive_desc": "電撃回路：雷属性と高火力兵器で一気に押し切る。",
-    "description": "雷属性の精霊・モンスター・兵器による速攻と高火力を多用。",
+    "passive_desc": "電撃機巧群：小型ドローンと高圧砲台による雷属性編成。",
+    "description": "雷属性の速攻と砲台火力が噛み合う機巧デッキ。",
     "deck": [
-      "THUNDER_SP_01", "THUNDER_SP_01", "THUNDER_MN_01", "THUNDER_MN_01", "THUNDER_WP_01", "THUNDER_WP_01",
-      "FIRE_WP_01", "WIND_WP_01", "THUNDER_SP_01", "THUNDER_MN_01",
-      "THUNDER_WP_01", "THUNDER_SP_01", "THUNDER_MN_01", "FIRE_WP_01",
-      "WIND_WP_01", "THUNDER_SP_01", "THUNDER_MN_01", "THUNDER_WP_01",
-      "THUNDER_SP_01", "THUNDER_MN_01"
+      "ENEMY_S03_A", "ENEMY_S03_A", "ENEMY_S03_A", "ENEMY_S03_A", "ENEMY_S03_A",
+      "ENEMY_S03_A", "ENEMY_S03_A", "ENEMY_S03_A", "ENEMY_S03_A", "ENEMY_S03_A",
+      "ENEMY_S03_B", "ENEMY_S03_B", "ENEMY_S03_B", "ENEMY_S03_B", "ENEMY_S03_B",
+      "ENEMY_S03_B", "ENEMY_S03_B", "ENEMY_S03_B", "ENEMY_S03_B", "ENEMY_S03_B"
     ]
   },
   {
     "id": 4,
     "name": "烈火の竜騎士・イグニス",
+    "image": "stage_04.jpg",
     "theme": "火特化",
     "hp": 35,
-    "passive_desc": "紅蓮の猛攻：火属性カードのみで構成された攻撃特化デッキ。",
-    "description": "低コスト精霊から大型火竜・熔岩砲へ繋ぐ超攻撃型戦術。",
+    "passive_desc": "灼熱の突撃：火属性の騎兵と大型ドレイクで一気に押し潰す。",
+    "description": "水属性などで受け止めつつ反撃を狙いたい火力特化戦。",
     "deck": [
-      "FIRE_SP_01", "FIRE_SP_01", "FIRE_SP_01", "FIRE_SP_01", "FIRE_SP_01",
-      "FIRE_MN_01", "FIRE_MN_01", "FIRE_MN_01", "FIRE_MN_01", "FIRE_MN_01",
-      "FIRE_WP_01", "FIRE_WP_01", "FIRE_WP_01", "FIRE_WP_01", "FIRE_WP_01",
-      "FIRE_SP_01", "FIRE_MN_01", "FIRE_WP_01", "FIRE_MN_01", "FIRE_WP_01"
+      "ENEMY_S04_A", "ENEMY_S04_A", "ENEMY_S04_A", "ENEMY_S04_A", "ENEMY_S04_A",
+      "ENEMY_S04_A", "ENEMY_S04_A", "ENEMY_S04_A", "ENEMY_S04_A", "ENEMY_S04_A",
+      "ENEMY_S04_B", "ENEMY_S04_B", "ENEMY_S04_B", "ENEMY_S04_B", "ENEMY_S04_B",
+      "ENEMY_S04_B", "ENEMY_S04_B", "ENEMY_S04_B", "ENEMY_S04_B", "ENEMY_S04_B"
     ]
   },
   {
     "id": 5,
     "name": "深海の魔女・セイレーン",
+    "image": "stage_05.jpg",
     "theme": "水・闇",
     "hp": 35,
-    "passive_desc": "深淵の渦：水と闇のユニットを織り交ぜた変則コントロール。",
-    "description": "水と闇の精霊・魔獣・兵器で戦場を支配する中盤の難敵。",
+    "passive_desc": "深淵の潮流：水と闇の異形ユニットで盤面を制圧する。",
+    "description": "中盤の壁となる変則2属性デッキ。",
     "deck": [
-      "WATER_SP_01", "WATER_SP_01", "WATER_MN_01", "WATER_MN_01", "WATER_WP_01",
-      "DARK_SP_01", "DARK_SP_01", "DARK_MN_01", "DARK_MN_01", "DARK_WP_01",
-      "WATER_MN_01", "DARK_MN_01", "WATER_WP_01", "DARK_WP_01",
-      "WATER_SP_01", "DARK_SP_01", "WATER_MN_01", "DARK_MN_01",
-      "WATER_WP_01", "DARK_WP_01"
+      "ENEMY_S05_A", "ENEMY_S05_A", "ENEMY_S05_A", "ENEMY_S05_A", "ENEMY_S05_A",
+      "ENEMY_S05_A", "ENEMY_S05_A", "ENEMY_S05_A", "ENEMY_S05_A", "ENEMY_S05_A",
+      "ENEMY_S05_B", "ENEMY_S05_B", "ENEMY_S05_B", "ENEMY_S05_B", "ENEMY_S05_B",
+      "ENEMY_S05_B", "ENEMY_S05_B", "ENEMY_S05_B", "ENEMY_S05_B", "ENEMY_S05_B"
     ]
   },
   {
     "id": 6,
     "name": "天空の機械都市・ゼファー",
+    "image": "stage_06.jpg",
     "theme": "風・兵器",
     "hp": 40,
-    "passive_desc": "蒼穹の艦隊：風属性と各種兵器を次々と展開する。",
-    "description": "風ユニットと多彩な兵器群で手数を増やす空中要塞デッキ。",
+    "passive_desc": "暴風空中艦隊：迎撃機と重装要塞機が上空から襲来する。",
+    "description": "高耐久の大型兵器が揃い始める後半戦の入口。",
     "deck": [
-      "WIND_SP_01", "WIND_SP_01", "WIND_MN_01", "WIND_MN_01", "WIND_WP_01", "WIND_WP_01",
-      "THUNDER_WP_01", "FIRE_WP_01", "WATER_WP_01", "EARTH_WP_01",
-      "WIND_SP_01", "WIND_MN_01", "WIND_WP_01", "WIND_SP_01",
-      "WIND_MN_01", "WIND_WP_01", "THUNDER_WP_01", "FIRE_WP_01",
-      "WIND_SP_01", "WIND_WP_01"
+      "ENEMY_S06_A", "ENEMY_S06_A", "ENEMY_S06_A", "ENEMY_S06_A", "ENEMY_S06_A",
+      "ENEMY_S06_A", "ENEMY_S06_A", "ENEMY_S06_A", "ENEMY_S06_A", "ENEMY_S06_A",
+      "ENEMY_S06_B", "ENEMY_S06_B", "ENEMY_S06_B", "ENEMY_S06_B", "ENEMY_S06_B",
+      "ENEMY_S06_B", "ENEMY_S06_B", "ENEMY_S06_B", "ENEMY_S06_B", "ENEMY_S06_B"
     ]
   },
   {
     "id": 7,
     "name": "聖堂の審問官・セラフィム",
+    "image": "stage_07.jpg",
     "theme": "光特化",
     "hp": 40,
-    "passive_desc": "聖域の光：光属性の精霊・天使・聖兵器で盤面を制圧する。",
-    "description": "光属性カード中心のデッキで高打点と安定感を両立。",
+    "passive_desc": "神聖の陣形：光属性の番兵と聖獣が隙なく布陣する。",
+    "description": "攻守のバランスに優れた光属性デッキ。",
     "deck": [
-      "LIGHT_SP_01", "LIGHT_SP_01", "LIGHT_SP_01", "LIGHT_SP_01", "LIGHT_SP_01",
-      "LIGHT_MN_01", "LIGHT_MN_01", "LIGHT_MN_01", "LIGHT_MN_01", "LIGHT_MN_01",
-      "LIGHT_WP_01", "LIGHT_WP_01", "LIGHT_WP_01", "LIGHT_WP_01", "LIGHT_WP_01",
-      "LIGHT_SP_01", "LIGHT_MN_01", "LIGHT_WP_01", "LIGHT_MN_01", "LIGHT_WP_01"
+      "ENEMY_S07_A", "ENEMY_S07_A", "ENEMY_S07_A", "ENEMY_S07_A", "ENEMY_S07_A",
+      "ENEMY_S07_A", "ENEMY_S07_A", "ENEMY_S07_A", "ENEMY_S07_A", "ENEMY_S07_A",
+      "ENEMY_S07_B", "ENEMY_S07_B", "ENEMY_S07_B", "ENEMY_S07_B", "ENEMY_S07_B",
+      "ENEMY_S07_B", "ENEMY_S07_B", "ENEMY_S07_B", "ENEMY_S07_B", "ENEMY_S07_B"
     ]
   },
   {
     "id": 8,
     "name": "冥界の死霊術師・モルドレッド",
+    "image": "stage_08.jpg",
     "theme": "闇特化",
     "hp": 45,
-    "passive_desc": "冥界の威圧：闇属性の精霊・魔獣・死神機による苛烈な攻勢。",
-    "description": "高攻撃力の闇属性カードを軸に一気にライフを削り切る。",
+    "passive_desc": "暗黒の軍勢：高火力の闇ユニットが次々と召喚される。",
+    "description": "高い攻撃力を誇る闇属性デッキ。早期決着か弱点突きが重要。",
     "deck": [
-      "DARK_SP_01", "DARK_SP_01", "DARK_SP_01", "DARK_SP_01", "DARK_SP_01",
-      "DARK_MN_01", "DARK_MN_01", "DARK_MN_01", "DARK_MN_01", "DARK_MN_01",
-      "DARK_WP_01", "DARK_WP_01", "DARK_WP_01", "DARK_WP_01", "DARK_WP_01",
-      "DARK_SP_01", "DARK_MN_01", "DARK_WP_01", "DARK_MN_01", "DARK_WP_01"
+      "ENEMY_S08_A", "ENEMY_S08_A", "ENEMY_S08_A", "ENEMY_S08_A", "ENEMY_S08_A",
+      "ENEMY_S08_A", "ENEMY_S08_A", "ENEMY_S08_A", "ENEMY_S08_A", "ENEMY_S08_A",
+      "ENEMY_S08_B", "ENEMY_S08_B", "ENEMY_S08_B", "ENEMY_S08_B", "ENEMY_S08_B",
+      "ENEMY_S08_B", "ENEMY_S08_B", "ENEMY_S08_B", "ENEMY_S08_B", "ENEMY_S08_B"
     ]
   },
   {
     "id": 9,
     "name": "古代兵器工場・オメガ",
-    "theme": "全属性兵器",
+    "image": "stage_09.jpg",
+    "theme": "古代重兵器（土・雷・光）",
     "hp": 45,
-    "passive_desc": "量産プロトコル：全7属性の重兵器を総動員する鋼鉄の要塞。",
-    "description": "各属性の兵器カードを中心に構成された高火力・高耐久デッキ。",
+    "passive_desc": "重装甲プロトコル：装甲・砲台・中枢コアの3種兵器が稼働する。",
+    "description": "高HP・高火力の重兵器が揃う準決勝ステージ。",
     "deck": [
-      "FIRE_WP_01", "WATER_WP_01", "WIND_WP_01", "EARTH_WP_01",
-      "THUNDER_WP_01", "LIGHT_WP_01", "DARK_WP_01",
-      "FIRE_WP_01", "EARTH_WP_01", "THUNDER_WP_01", "LIGHT_WP_01", "DARK_WP_01",
-      "THUNDER_SP_01", "LIGHT_SP_01", "DARK_MN_01", "EARTH_MN_01",
-      "FIRE_WP_01", "LIGHT_WP_01", "DARK_WP_01", "THUNDER_WP_01"
+      "ENEMY_S09_A", "ENEMY_S09_A", "ENEMY_S09_A", "ENEMY_S09_A", "ENEMY_S09_A",
+      "ENEMY_S09_A", "ENEMY_S09_A",
+      "ENEMY_S09_B", "ENEMY_S09_B", "ENEMY_S09_B", "ENEMY_S09_B", "ENEMY_S09_B",
+      "ENEMY_S09_B", "ENEMY_S09_B",
+      "ENEMY_S09_C", "ENEMY_S09_C", "ENEMY_S09_C", "ENEMY_S09_C", "ENEMY_S09_C",
+      "ENEMY_S09_C"
     ]
   },
   {
     "id": 10,
     "name": "万象の覇王・カオス＝オリジン",
-    "theme": "全7属性統合",
+    "image": "stage_10.jpg",
+    "theme": "混沌統合（火・水・闇）",
     "hp": 50,
-    "passive_desc": "万象支配：全7属性の精霊・モンスター・兵器を操る最終ボス。",
-    "description": "全7属性の切り札が集結するラストバトル。属性相性を突くことが鍵。",
+    "passive_desc": "万象支配：圧倒的ステータスの混沌ユニット群が全力を振るう。",
+    "description": "全10ステージの集大成となる最終ボス戦。",
     "deck": [
-      "FIRE_MN_01", "FIRE_WP_01", "WATER_MN_01", "WATER_WP_01",
-      "WIND_MN_01", "WIND_WP_01", "EARTH_MN_01", "EARTH_WP_01",
-      "THUNDER_MN_01", "THUNDER_WP_01", "LIGHT_SP_01", "LIGHT_MN_01",
-      "LIGHT_WP_01", "DARK_SP_01", "DARK_MN_01", "DARK_WP_01",
-      "FIRE_SP_01", "THUNDER_SP_01", "LIGHT_WP_01", "DARK_WP_01"
+      "ENEMY_S10_A", "ENEMY_S10_A", "ENEMY_S10_A", "ENEMY_S10_A", "ENEMY_S10_A",
+      "ENEMY_S10_A", "ENEMY_S10_A",
+      "ENEMY_S10_B", "ENEMY_S10_B", "ENEMY_S10_B", "ENEMY_S10_B", "ENEMY_S10_B",
+      "ENEMY_S10_B", "ENEMY_S10_B",
+      "ENEMY_S10_C", "ENEMY_S10_C", "ENEMY_S10_C", "ENEMY_S10_C", "ENEMY_S10_C",
+      "ENEMY_S10_C"
     ]
   }
 ]
