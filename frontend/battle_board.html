@@ -274,7 +274,8 @@
 
   <div class="status-bar">
     <div id="enemyLeader" class="leader-box enemy-leader" data-target="LEADER">
-      <span>👾 <strong id="enemyName"></strong></span>
+      <span id="enemyAvatarWrap">👾</span>
+      <strong id="enemyName"></strong>
       <span class="hp-badge">HP: <span id="enemyHp"></span></span>
     </div>
     <div id="battleLog" class="log-box"></div>
@@ -287,7 +288,8 @@
 
   <div class="status-bar">
     <div class="leader-box">
-      <span>🧙‍♂️ <strong>あなた</strong></span>
+      <span id="playerAvatarWrap">🧙‍♂️</span>
+      <strong>あなた</strong>
       <span class="hp-badge">HP: <span id="playerHp"></span></span>
       <span class="mana-badge">💎 マナ: <span id="playerMana"></span></span>
     </div>
@@ -436,7 +438,15 @@
     document.getElementById("playerHp").textContent = `${b.player_hp} / ${b.player_max_hp}`;
     document.getElementById("playerMana").textContent = `${b.player_mana} / ${b.player_max_mana}`;
     document.getElementById("turnNum").textContent = b.turn;
+    const enemyAvatarWrap = document.getElementById("enemyAvatarWrap");
+    enemyAvatarWrap.innerHTML = b.enemy_image_data
+      ? `<img class="avatar-img" src="${b.enemy_image_data}" alt="${b.stage.name}" />`
+      : "👾";
 
+    const playerAvatarWrap = document.getElementById("playerAvatarWrap");
+    playerAvatarWrap.innerHTML = b.player_image_data
+      ? `<img class="avatar-img" src="${b.player_image_data}" alt="あなた" />`
+      : "🧙‍♂️";
     const hint =
       selected?.mode === "SUMMON"
         ? "召喚する空き味方スロットをクリック（またはドロップ）してください"
