@@ -44,7 +44,13 @@ def load_raw_cards() -> list[dict]:
         return json.loads(cards_path.read_text(encoding="utf-8"))
     return SAMPLE_CARDS
 
-
+@st.cache_data
+def load_enemy_cards() -> list[dict]:
+    enemy_cards_path = Path("data/enemy_cards.json")
+    if enemy_cards_path.exists():
+        return json.loads(enemy_cards_path.read_text(encoding="utf-8"))
+    return []
+    
 @st.cache_data
 def load_stages() -> list[dict]:
     stages_path = Path("data/stages.json")
