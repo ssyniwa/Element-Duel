@@ -72,13 +72,22 @@ class BattleEngine:
         enemy_hand = enemy_deck[:4]
         remaining_enemy_deck = enemy_deck[4:]
 
+        player_max_hp = 30
+        enemy_max_hp = int(stage_info.get("hp", 30))
+        player_mana = 1 if not infinite_mana else 99
+        player_max_mana = 10 if not infinite_mana else 99
+
         return {
             "stage": stage_info,
             "turn": 1,
-            "player_hp": 30,
-            "enemy_hp": stage_info.get("hp", 30),
-            "player_mana": 1 if not infinite_mana else 99,
+            "player_hp": player_max_hp,
+            "player_max_hp": player_max_hp,
+            "enemy_hp": enemy_max_hp,
+            "enemy_max_hp": enemy_max_hp,
+            "player_mana": player_mana,
+            "player_max_mana": player_max_mana,
             "enemy_mana": 1,
+            "enemy_max_mana": 10,
             "player_hand": player_hand,
             "player_deck": remaining_player_deck,
             "player_field": [None, None, None, None],
