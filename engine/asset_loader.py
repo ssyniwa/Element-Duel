@@ -120,3 +120,28 @@ class AssetLoader:
             enriched.get("gif_action", ""), use_placeholder=use_placeholder
         )
         return enriched
+    def _encode_image_file(self, file_path: Path) -> Optional[str]:
+        """JPG/JPEGなどの静止画をBase64 Data URIに変換してキャッシュする"""
+        cache_key = ("img", str(file_path.resolve()))
+        if cache_key in self._cache:
+            return self._cache[cache_key]
+
+        if not file_path.exists() or not file_path.is_file():
+            self._cache[cache_key] = None
+            return None
+
+        ext = file_path.suffix.lower()
+        mime = "image/jpeg" if ext in (".jpg", ".jpeg") else "image/png"
+        encoded = base64.b64encode(file_path.read_bytes()).decode("ascii")
+        data_uri = f"data:{mime};base64,{encoded}"
+        self._cache[cache_key] = data_uri
+        return data_uri
+
+    def get_player_image(self, filename: str = "player.jpg") -> Optional[str]:
+        img_dir = self.base_dir.parent / "images"
+        return self._encode_image_file(img_dir / filename)
+
+    def get_enemy_image(self, stage_id: int, filename: Optional[str] = None) -> Optional[str]:
+        enemies_dir = self.base_dir.parent / "images" / "enemies"
+        target_name = filename or f"stage_{int(stage_id):02d}.jpg"
+        return self._encode_image_file(enemies_dir / target_name)
