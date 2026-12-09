@@ -5,13 +5,19 @@
     "image": "stage_01.jpg",
     "theme": "火・風",
     "hp": 25,
-    "passive_desc": "初級戦術：火精霊と風獣の軽快な連携で攻める。",
+    "passive_desc": "初級戦術：火と風の専用カード10種（計20枚）で軽快に攻める。",
     "description": "基本操作と属性相性を学ぶ最初の相手。",
     "deck": [
-      "ENEMY_S01_A", "ENEMY_S01_A", "ENEMY_S01_A", "ENEMY_S01_A", "ENEMY_S01_A",
-      "ENEMY_S01_A", "ENEMY_S01_A", "ENEMY_S01_A", "ENEMY_S01_A", "ENEMY_S01_A",
-      "ENEMY_S01_B", "ENEMY_S01_B", "ENEMY_S01_B", "ENEMY_S01_B", "ENEMY_S01_B",
-      "ENEMY_S01_B", "ENEMY_S01_B", "ENEMY_S01_B", "ENEMY_S01_B", "ENEMY_S01_B"
+      "ENEMY_S01_01", "ENEMY_S01_01",
+      "ENEMY_S01_02", "ENEMY_S01_02",
+      "ENEMY_S01_03", "ENEMY_S01_03",
+      "ENEMY_S01_04", "ENEMY_S01_04",
+      "ENEMY_S01_05", "ENEMY_S01_05",
+      "ENEMY_S01_06", "ENEMY_S01_06",
+      "ENEMY_S01_07", "ENEMY_S01_07",
+      "ENEMY_S01_08", "ENEMY_S01_08",
+      "ENEMY_S01_09", "ENEMY_S01_09",
+      "ENEMY_S01_10", "ENEMY_S01_10"
     ]
   },
   {
@@ -20,13 +26,19 @@
     "image": "stage_02.jpg",
     "theme": "土・水",
     "hp": 30,
-    "passive_desc": "森の防壁：高HPの土ユニットと水精霊で粘り強く戦う。",
+    "passive_desc": "森の防壁：土と水の専用カード10種（計20枚）で粘り強く戦う。",
     "description": "硬い守護ユニットをどう突破するかが鍵となるステージ。",
     "deck": [
-      "ENEMY_S02_A", "ENEMY_S02_A", "ENEMY_S02_A", "ENEMY_S02_A", "ENEMY_S02_A",
-      "ENEMY_S02_A", "ENEMY_S02_A", "ENEMY_S02_A", "ENEMY_S02_A", "ENEMY_S02_A",
-      "ENEMY_S02_B", "ENEMY_S02_B", "ENEMY_S02_B", "ENEMY_S02_B", "ENEMY_S02_B",
-      "ENEMY_S02_B", "ENEMY_S02_B", "ENEMY_S02_B", "ENEMY_S02_B", "ENEMY_S02_B"
+      "ENEMY_S02_01", "ENEMY_S02_01",
+      "ENEMY_S02_02", "ENEMY_S02_02",
+      "ENEMY_S02_03", "ENEMY_S02_03",
+      "ENEMY_S02_04", "ENEMY_S02_04",
+      "ENEMY_S02_05", "ENEMY_S02_05",
+      "ENEMY_S02_06", "ENEMY_S02_06",
+      "ENEMY_S02_07", "ENEMY_S02_07",
+      "ENEMY_S02_08", "ENEMY_S02_08",
+      "ENEMY_S02_09", "ENEMY_S02_09",
+      "ENEMY_S02_10", "ENEMY_S02_10"
     ]
   },
   {
@@ -35,13 +47,19 @@
     "image": "stage_03.jpg",
     "theme": "雷・兵器",
     "hp": 30,
-    "passive_desc": "電撃機巧群：小型ドローンと高圧砲台による雷属性編成。",
+    "passive_desc": "電撃機巧群：雷中心の専用カード10種（計20枚）で電撃戦を展開。",
     "description": "雷属性の速攻と砲台火力が噛み合う機巧デッキ。",
     "deck": [
-      "ENEMY_S03_A", "ENEMY_S03_A", "ENEMY_S03_A", "ENEMY_S03_A", "ENEMY_S03_A",
-      "ENEMY_S03_A", "ENEMY_S03_A", "ENEMY_S03_A", "ENEMY_S03_A", "ENEMY_S03_A",
-      "ENEMY_S03_B", "ENEMY_S03_B", "ENEMY_S03_B", "ENEMY_S03_B", "ENEMY_S03_B",
-      "ENEMY_S03_B", "ENEMY_S03_B", "ENEMY_S03_B", "ENEMY_S03_B", "ENEMY_S03_B"
+      "ENEMY_S03_01", "ENEMY_S03_01",
+      "ENEMY_S03_02", "ENEMY_S03_02",
+      "ENEMY_S03_03", "ENEMY_S03_03",
+      "ENEMY_S03_04", "ENEMY_S03_04",
+      "ENEMY_S03_05", "ENEMY_S03_05",
+      "ENEMY_S03_06", "ENEMY_S03_06",
+      "ENEMY_S03_07", "ENEMY_S03_07",
+      "ENEMY_S03_08", "ENEMY_S03_08",
+      "ENEMY_S03_09", "ENEMY_S03_09",
+      "ENEMY_S03_10", "ENEMY_S03_10"
     ]
   },
   {
@@ -50,13 +68,19 @@
     "image": "stage_04.jpg",
     "theme": "火特化",
     "hp": 35,
-    "passive_desc": "灼熱の突撃：火属性の騎兵と大型ドレイクで一気に押し潰す。",
+    "passive_desc": "灼熱の突撃：火属性専用カード10種（計20枚）で一気に押し潰す。",
     "description": "水属性などで受け止めつつ反撃を狙いたい火力特化戦。",
     "deck": [
-      "ENEMY_S04_A", "ENEMY_S04_A", "ENEMY_S04_A", "ENEMY_S04_A", "ENEMY_S04_A",
-      "ENEMY_S04_A", "ENEMY_S04_A", "ENEMY_S04_A", "ENEMY_S04_A", "ENEMY_S04_A",
-      "ENEMY_S04_B", "ENEMY_S04_B", "ENEMY_S04_B", "ENEMY_S04_B", "ENEMY_S04_B",
-      "ENEMY_S04_B", "ENEMY_S04_B", "ENEMY_S04_B", "ENEMY_S04_B", "ENEMY_S04_B"
+      "ENEMY_S04_01", "ENEMY_S04_01",
+      "ENEMY_S04_02", "ENEMY_S04_02",
+      "ENEMY_S04_03", "ENEMY_S04_03",
+      "ENEMY_S04_04", "ENEMY_S04_04",
+      "ENEMY_S04_05", "ENEMY_S04_05",
+      "ENEMY_S04_06", "ENEMY_S04_06",
+      "ENEMY_S04_07", "ENEMY_S04_07",
+      "ENEMY_S04_08", "ENEMY_S04_08",
+      "ENEMY_S04_09", "ENEMY_S04_09",
+      "ENEMY_S04_10", "ENEMY_S04_10"
     ]
   },
   {
@@ -65,13 +89,19 @@
     "image": "stage_05.jpg",
     "theme": "水・闇",
     "hp": 35,
-    "passive_desc": "深淵の潮流：水と闇の異形ユニットで盤面を制圧する。",
+    "passive_desc": "深淵の潮流：水と闇の専用カード10種（計20枚）で盤面を制圧する。",
     "description": "中盤の壁となる変則2属性デッキ。",
     "deck": [
-      "ENEMY_S05_A", "ENEMY_S05_A", "ENEMY_S05_A", "ENEMY_S05_A", "ENEMY_S05_A",
-      "ENEMY_S05_A", "ENEMY_S05_A", "ENEMY_S05_A", "ENEMY_S05_A", "ENEMY_S05_A",
-      "ENEMY_S05_B", "ENEMY_S05_B", "ENEMY_S05_B", "ENEMY_S05_B", "ENEMY_S05_B",
-      "ENEMY_S05_B", "ENEMY_S05_B", "ENEMY_S05_B", "ENEMY_S05_B", "ENEMY_S05_B"
+      "ENEMY_S05_01", "ENEMY_S05_01",
+      "ENEMY_S05_02", "ENEMY_S05_02",
+      "ENEMY_S05_03", "ENEMY_S05_03",
+      "ENEMY_S05_04", "ENEMY_S05_04",
+      "ENEMY_S05_05", "ENEMY_S05_05",
+      "ENEMY_S05_06", "ENEMY_S05_06",
+      "ENEMY_S05_07", "ENEMY_S05_07",
+      "ENEMY_S05_08", "ENEMY_S05_08",
+      "ENEMY_S05_09", "ENEMY_S05_09",
+      "ENEMY_S05_10", "ENEMY_S05_10"
     ]
   },
   {
@@ -80,13 +110,19 @@
     "image": "stage_06.jpg",
     "theme": "風・兵器",
     "hp": 40,
-    "passive_desc": "暴風空中艦隊：迎撃機と重装要塞機が上空から襲来する。",
+    "passive_desc": "暴風空中艦隊：風属性専用カード10種（計20枚）が上空から襲来する。",
     "description": "高耐久の大型兵器が揃い始める後半戦の入口。",
     "deck": [
-      "ENEMY_S06_A", "ENEMY_S06_A", "ENEMY_S06_A", "ENEMY_S06_A", "ENEMY_S06_A",
-      "ENEMY_S06_A", "ENEMY_S06_A", "ENEMY_S06_A", "ENEMY_S06_A", "ENEMY_S06_A",
-      "ENEMY_S06_B", "ENEMY_S06_B", "ENEMY_S06_B", "ENEMY_S06_B", "ENEMY_S06_B",
-      "ENEMY_S06_B", "ENEMY_S06_B", "ENEMY_S06_B", "ENEMY_S06_B", "ENEMY_S06_B"
+      "ENEMY_S06_01", "ENEMY_S06_01",
+      "ENEMY_S06_02", "ENEMY_S06_02",
+      "ENEMY_S06_03", "ENEMY_S06_03",
+      "ENEMY_S06_04", "ENEMY_S06_04",
+      "ENEMY_S06_05", "ENEMY_S06_05",
+      "ENEMY_S06_06", "ENEMY_S06_06",
+      "ENEMY_S06_07", "ENEMY_S06_07",
+      "ENEMY_S06_08", "ENEMY_S06_08",
+      "ENEMY_S06_09", "ENEMY_S06_09",
+      "ENEMY_S06_10", "ENEMY_S06_10"
     ]
   },
   {
@@ -95,13 +131,19 @@
     "image": "stage_07.jpg",
     "theme": "光特化",
     "hp": 40,
-    "passive_desc": "神聖の陣形：光属性の番兵と聖獣が隙なく布陣する。",
+    "passive_desc": "神聖の陣形：光属性専用カード10種（計20枚）が隙なく布陣する。",
     "description": "攻守のバランスに優れた光属性デッキ。",
     "deck": [
-      "ENEMY_S07_A", "ENEMY_S07_A", "ENEMY_S07_A", "ENEMY_S07_A", "ENEMY_S07_A",
-      "ENEMY_S07_A", "ENEMY_S07_A", "ENEMY_S07_A", "ENEMY_S07_A", "ENEMY_S07_A",
-      "ENEMY_S07_B", "ENEMY_S07_B", "ENEMY_S07_B", "ENEMY_S07_B", "ENEMY_S07_B",
-      "ENEMY_S07_B", "ENEMY_S07_B", "ENEMY_S07_B", "ENEMY_S07_B", "ENEMY_S07_B"
+      "ENEMY_S07_01", "ENEMY_S07_01",
+      "ENEMY_S07_02", "ENEMY_S07_02",
+      "ENEMY_S07_03", "ENEMY_S07_03",
+      "ENEMY_S07_04", "ENEMY_S07_04",
+      "ENEMY_S07_05", "ENEMY_S07_05",
+      "ENEMY_S07_06", "ENEMY_S07_06",
+      "ENEMY_S07_07", "ENEMY_S07_07",
+      "ENEMY_S07_08", "ENEMY_S07_08",
+      "ENEMY_S07_09", "ENEMY_S07_09",
+      "ENEMY_S07_10", "ENEMY_S07_10"
     ]
   },
   {
@@ -110,13 +152,19 @@
     "image": "stage_08.jpg",
     "theme": "闇特化",
     "hp": 45,
-    "passive_desc": "暗黒の軍勢：高火力の闇ユニットが次々と召喚される。",
+    "passive_desc": "暗黒の軍勢：闇属性専用カード10種（計20枚）で次々と召喚される。",
     "description": "高い攻撃力を誇る闇属性デッキ。早期決着か弱点突きが重要。",
     "deck": [
-      "ENEMY_S08_A", "ENEMY_S08_A", "ENEMY_S08_A", "ENEMY_S08_A", "ENEMY_S08_A",
-      "ENEMY_S08_A", "ENEMY_S08_A", "ENEMY_S08_A", "ENEMY_S08_A", "ENEMY_S08_A",
-      "ENEMY_S08_B", "ENEMY_S08_B", "ENEMY_S08_B", "ENEMY_S08_B", "ENEMY_S08_B",
-      "ENEMY_S08_B", "ENEMY_S08_B", "ENEMY_S08_B", "ENEMY_S08_B", "ENEMY_S08_B"
+      "ENEMY_S08_01", "ENEMY_S08_01",
+      "ENEMY_S08_02", "ENEMY_S08_02",
+      "ENEMY_S08_03", "ENEMY_S08_03",
+      "ENEMY_S08_04", "ENEMY_S08_04",
+      "ENEMY_S08_05", "ENEMY_S08_05",
+      "ENEMY_S08_06", "ENEMY_S08_06",
+      "ENEMY_S08_07", "ENEMY_S08_07",
+      "ENEMY_S08_08", "ENEMY_S08_08",
+      "ENEMY_S08_09", "ENEMY_S08_09",
+      "ENEMY_S08_10", "ENEMY_S08_10"
     ]
   },
   {
@@ -125,32 +173,40 @@
     "image": "stage_09.jpg",
     "theme": "古代重兵器（土・雷・光）",
     "hp": 45,
-    "passive_desc": "重装甲プロトコル：装甲・砲台・中枢コアの3種兵器が稼働する。",
+    "passive_desc": "重装甲プロトコル：兵器専用カード10種（計20枚）が稼働する。",
     "description": "高HP・高火力の重兵器が揃う準決勝ステージ。",
     "deck": [
-      "ENEMY_S09_A", "ENEMY_S09_A", "ENEMY_S09_A", "ENEMY_S09_A", "ENEMY_S09_A",
-      "ENEMY_S09_A", "ENEMY_S09_A",
-      "ENEMY_S09_B", "ENEMY_S09_B", "ENEMY_S09_B", "ENEMY_S09_B", "ENEMY_S09_B",
-      "ENEMY_S09_B", "ENEMY_S09_B",
-      "ENEMY_S09_C", "ENEMY_S09_C", "ENEMY_S09_C", "ENEMY_S09_C", "ENEMY_S09_C",
-      "ENEMY_S09_C"
+      "ENEMY_S09_01", "ENEMY_S09_01",
+      "ENEMY_S09_02", "ENEMY_S09_02",
+      "ENEMY_S09_03", "ENEMY_S09_03",
+      "ENEMY_S09_04", "ENEMY_S09_04",
+      "ENEMY_S09_05", "ENEMY_S09_05",
+      "ENEMY_S09_06", "ENEMY_S09_06",
+      "ENEMY_S09_07", "ENEMY_S09_07",
+      "ENEMY_S09_08", "ENEMY_S09_08",
+      "ENEMY_S09_09", "ENEMY_S09_09",
+      "ENEMY_S09_10", "ENEMY_S09_10"
     ]
   },
   {
     "id": 10,
     "name": "万象の覇王・カオス＝オリジン",
     "image": "stage_10.jpg",
-    "theme": "混沌統合（火・水・闇）",
+    "theme": "全7属性統合",
     "hp": 50,
-    "passive_desc": "万象支配：圧倒的ステータスの混沌ユニット群が全力を振るう。",
+    "passive_desc": "万象支配：全7属性を網羅した専用カード10種（計20枚）が全力を振るう。",
     "description": "全10ステージの集大成となる最終ボス戦。",
     "deck": [
-      "ENEMY_S10_A", "ENEMY_S10_A", "ENEMY_S10_A", "ENEMY_S10_A", "ENEMY_S10_A",
-      "ENEMY_S10_A", "ENEMY_S10_A",
-      "ENEMY_S10_B", "ENEMY_S10_B", "ENEMY_S10_B", "ENEMY_S10_B", "ENEMY_S10_B",
-      "ENEMY_S10_B", "ENEMY_S10_B",
-      "ENEMY_S10_C", "ENEMY_S10_C", "ENEMY_S10_C", "ENEMY_S10_C", "ENEMY_S10_C",
-      "ENEMY_S10_C"
+      "ENEMY_S10_01", "ENEMY_S10_01",
+      "ENEMY_S10_02", "ENEMY_S10_02",
+      "ENEMY_S10_03", "ENEMY_S10_03",
+      "ENEMY_S10_04", "ENEMY_S10_04",
+      "ENEMY_S10_05", "ENEMY_S10_05",
+      "ENEMY_S10_06", "ENEMY_S10_06",
+      "ENEMY_S10_07", "ENEMY_S10_07",
+      "ENEMY_S10_08", "ENEMY_S10_08",
+      "ENEMY_S10_09", "ENEMY_S10_09",
+      "ENEMY_S10_10", "ENEMY_S10_10"
     ]
   }
 ]
