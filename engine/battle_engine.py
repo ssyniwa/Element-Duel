@@ -263,3 +263,34 @@ class BattleEngine:
             battle["winner"] = "PLAYER"
         elif battle["player_hp"] <= 0:
             battle["winner"] = "ENEMY"
+    def _build_card_instance(self, card_def: CardDefinition) -> dict:
+        """CardDefinition からバトル用のカード／ユニット辞書を生成する"""
+        idle_data = None
+        action_data = None
+        if self.asset_loader is not None:
+            idle_data = self.asset_loader.get_idle_gif(
+                card_def.gif_idle,
+                use_placeholder=self.use_placeholder_gif,
+            )
+            action_data = self.asset_loader.get_action_gif(
+                card_def.gif_action,
+                use_placeholder=self.use_placeholder_gif,
+            )
+
+        return {
+            "card_id": card_def.card_id,
+            "name": card_def.name,
+            "element": card_def.element,
+            "category": card_def.category,
+            "cost": card_def.cost,
+            "attack": card_def.attack,
+            "hp": card_def.hp,
+            "max_hp": card_def.hp,
+            "ability_type": card_def.ability_type,
+            "ability_desc": card_def.ability_desc,
+            "gif_idle": card_def.gif_idle,
+            "gif_action": card_def.gif_action,
+            "gif_idle_data": idle_data,
+            "gif_action_data": action_data,
+            "can_attack": False,
+        }
