@@ -113,10 +113,13 @@ def start_battle(stage_id: int):
     w, h = st.session_state.get("gif_size", (256, 256))
     loader = get_asset_loader(
         optimize_enabled=st.session_state.get("gif_optimize", True),
-        width=w,
-        height=h,
+        target_size=(w, h),
         max_colors=st.session_state.get("gif_colors", 128),
         frame_step=st.session_state.get("gif_step", 2),
+    )
+    engine = BattleEngine(
+        asset_loader=loader,
+        use_placeholder_gif=st.session_state.debug_placeholder_gif,
     )
     battle_state = engine.create_battle(
         stage_info=stage_info,
@@ -139,13 +142,14 @@ def process_player_action(action_data: dict):
 
     raw_cards = load_raw_cards()
     cards_map = {c["card_id"]: CardDefinition.from_dict(c) for c in raw_cards}
+    loader = get_asset_loader(
+        optimize_enabled=st.session_state.gif_optimize,
+        target_size=st.session_state.gif_size,
+        max_colors=st.session_state.gif_colors,
+        frame_step=st.session_state.gif_step,
+    )
     engine = BattleEngine(
-        asset_loader=get_asset_loader(
-            optimize_enabled=st.session_state.gif_optimize,
-            target_size=st.session_state.gif_size,
-            max_colors=st.session_state.gif_colors,
-            frame_step=st.session_state.gif_step,
-        ),
+        asset_loader=loader,
         use_placeholder_gif=st.session_state.debug_placeholder_gif,
     )
 
@@ -158,7 +162,7 @@ def process_player_action(action_data: dict):
         if attacker:
             card_def = cards_map.get(attacker["card_id"])
             if card_def:
-                action_gif_data = get_asset_loader().get_action_gif(
+                action_gif_data = loader.get_action_gif(
                     card_def.gif_action,
                     use_placeholder=st.session_state.debug_placeholder_gif,
                 )
