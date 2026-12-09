@@ -145,3 +145,9 @@ class AssetLoader:
         enemies_dir = self.base_dir.parent / "images" / "enemies"
         target_name = filename or f"stage_{int(stage_id):02d}.jpg"
         return self._encode_image_file(enemies_dir / target_name)
+    def get_enemy_card_image(self, filename: str) -> Optional[str]:
+        """敵カード用のJPG/JPEG画像をBase64 Data URIで取得する"""
+        if not filename:
+            return None
+        enemy_cards_dir = self.base_dir.parent / "images" / "enemy_cards"
+        return self._encode_image_file(enemy_cards_dir / filename)
