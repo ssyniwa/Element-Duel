@@ -63,27 +63,32 @@ class BattleEngine:
         init_mana = 10 if infinite_mana else 1
         enemy_hp = int(stage_info.get("hp", 30))
 
-        state = BattleState(
-            stage=stage_info,
-            turn=1,
-            first_player="PLAYER",
-            player_hp=30,
-            player_max_hp=30,
-            player_mana=init_mana,
-            player_max_mana=init_mana,
-            player_deck=player_units[4:],
-            player_hand=player_units[:4],
-            player_field=[None, None, None, None],
-            enemy_hp=enemy_hp,
-            enemy_max_hp=enemy_hp,
-            enemy_mana=1,
-            enemy_max_mana=1,
-            enemy_deck=enemy_units[3:],
-            enemy_hand=enemy_units[:3],
-            enemy_field=[None, None, None, None],
-            log=f"【先行】ターン 1 開始！{stage_info['name']} とのデュエル開始！",
-        )
-        return state.to_dict()
+        random.shuffle(player_deck)
+        random.shuffle(enemy_deck)
+
+        player_hand = player_deck[:4]
+        remaining_player_deck = player_deck[4:]
+
+        enemy_hand = enemy_deck[:4]
+        remaining_enemy_deck = enemy_deck[4:]
+
+        return {
+            "stage": stage_info,
+            "turn": 1,
+            "player_hp": 30,
+            "enemy_hp": stage_info.get("hp", 30),
+            "player_mana": 1 if not infinite_mana else 99,
+            "enemy_mana": 1,
+            "player_hand": player_hand,
+            "player_deck": remaining_player_deck,
+            "player_field": [None, None, None, None],
+            "enemy_hand": enemy_hand,
+            "enemy_deck": remaining_enemy_deck,
+            "enemy_field": [None, None, None, None],
+            "winner": None,
+            "log": f"Stage {stage_info.get('id', 1)}: {stage_info.get('name', '')} とのバトル開始！",
+            "vfx": None,
+        }
 
     @staticmethod
     def calc_damage(attacker: dict[str, Any], defender: Optional[dict[str, Any]]) -> tuple[int, str]:
