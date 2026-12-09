@@ -80,7 +80,7 @@ def init_session():
     if "screen" not in st.session_state:
         st.session_state.screen = "TITLE"
     if "unlocked_stage" not in st.session_state:
-        st.session_state.unlocked_stage = 1
+        st.session_state.unlocked_stage = 10
     if "selected_stage" not in st.session_state:
         st.session_state.selected_stage = 1
     if "deck" not in st.session_state:
@@ -246,16 +246,13 @@ def render_title():
 def render_stage_select():
     st.subheader("🗺️ ステージ選択（全10ステージ）")
     stages = load_stages()
-    max_unlocked = 10 if st.session_state.debug_unlock_all else st.session_state.unlocked_stage
 
     cols = st.columns(2)
     for idx, stage in enumerate(stages):
         with cols[idx % 2]:
-            unlocked = stage["id"] <= max_unlocked
             label = f"Stage {stage['id']}: {stage['name']}（主軸: {stage['theme']} / HP: {stage['hp']}）"
             if st.button(
-                f"⚔️ {label}" if unlocked else f"🔒 {label}",
-                disabled=not unlocked,
+                f"⚔️ {label}",
                 use_container_width=True,
                 key=f"stage_btn_{stage['id']}",
             ):
