@@ -110,7 +110,7 @@ def start_battle(stage_id: int):
 
     deck_ids = st.session_state.deck if st.session_state.deck else build_default_deck(raw_cards, 20)
 
-    # start_battle() 内
+    w, h = st.session_state.get("gif_size", (256, 256))
     loader = get_asset_loader(
         optimize_enabled=st.session_state.get("gif_optimize", True),
         width=w,
