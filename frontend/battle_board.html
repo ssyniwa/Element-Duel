@@ -247,7 +247,18 @@
     0% { opacity: 1; transform: translate(-50%, -15%) scale(0.85); }
     100% { opacity: 0; transform: translate(-50%, -115%) scale(1.18); }
   }
+ .enemy-jpg-art {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+    animation: enemyFloat 2.4s ease-in-out infinite;
+  }
 
+  @keyframes enemyFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+  }
  .avatar-img {
     width: 36px;
     height: 36px;
@@ -375,16 +386,18 @@
     return null;
   }
 
-  function createCardElement(card, extraClass = "", showGif = false) {
+  function createCardElement(card, extraClass = "", showGif = false, isEnemy = false) {
     const el = elements[card.element] || { name: card.element, icon: "✨", color: "#64748b" };
     const div = document.createElement("div");
     div.className = `card ${extraClass}`;
     div.style.borderColor = el.color;
 
-    // 召喚済み（showGif=true）かつGIFデータがある場合のみGIF画像を表示し、手札等は属性アイコンを表示
-    const artHtml = showGif && card.gif_idle_data
-      ? `<img src="${card.gif_idle_data}" alt="${card.name}" />`
-      : `<span>${el.icon}</span>`;
+    let artHtml = `<span>${el.icon}</span>`;
+    if (isEnemy && card.card_image_data) {
+      artHtml = `<img class="enemy-jpg-art" src="${card.card_image_data}" alt="${card.name}" />`;
+    } else if (showGif && card.gif_idle_data) {
+      artHtml = `<img src="${card.gif_idle_data}" alt="${card.name}" />`;
+    }
 
     div.innerHTML = `
       <div class="card-header">
@@ -463,7 +476,7 @@
       }
     };
 
-    // 敵フィールド（召喚済みユニットなので showGif = true）
+    // 敵フィールド（召喚済みユニット：GIFではなく敵カード用JPGを表示）
     const enemyFieldEl = document.getElementById("enemyField");
     enemyFieldEl.innerHTML = "";
     b.enemy_field.forEach((unit, idx) => {
@@ -471,7 +484,12 @@
       slot.className = "slot";
       slot.dataset.enemyIdx = String(idx);
       if (unit) {
-        const cardEl = createCardElement(unit, selected?.mode === "ATTACK" ? "targetable" : "", true);
+        const cardEl = createCardElement(
+          unit,
+          selected?.mode === "ATTACK" ? "targetable" : "",
+          false,
+          true
+        );
         slot.appendChild(cardEl);
         slot.onclick = () => {
           if (selected?.mode === "ATTACK") {
