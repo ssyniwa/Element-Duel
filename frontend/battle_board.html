@@ -553,9 +553,21 @@
     attackLine.style.display = "none";
     document.querySelectorAll(".hover-target").forEach((el) => el.classList.remove("hover-target"));
   }
+  function hasEnemyFieldUnits() {
+    return Array.isArray(b.enemy_field) && b.enemy_field.some((u) => u && (u.hp ?? 1) > 0);
+  }
 
+  function canAttackEnemyLeader() {
+    return !hasEnemyFieldUnits();
+  }
   function findAttackTargetAt(clientX, clientY) {
-    const enemySlots = document.querySelectorAll("#enemyField .slot");
+    const enemySlots = document.document.querySelectorAll("#enemyField .slot, #enemyLeader").forEach((el) => {
+              if (el.id === "enemyLeader") {
+                if (canAttackEnemyLeader()) el.classList.add("targetable");
+              } else if (b.enemy_field[Number(el.dataset.enemyIdx)]) {
+                el.classList.add("targetable");
+              }
+            });
     for (const slot of enemySlots) {
       const idx = Number(slot.dataset.enemyIdx);
       if (!b.enemy_field[idx]) continue;
@@ -564,10 +576,12 @@
         return { target: idx, el: slot };
       }
     }
-    const enemyLeader = document.getElementById("enemyLeader");
-    const lRect = enemyLeader.getBoundingClientRect();
-    if (clientX >= lRect.left && clientX <= lRect.right && clientY >= lRect.top && clientY <= lRect.bottom) {
-      return { target: "LEADER", el: enemyLeader };
+    if (canAttackEnemyLeader()) {
+      const enemyLeader = document.getElementById("enemyLeader");
+      const lRect = enemyLeader.getBoundingClientRect();
+      if (clientX >= lRect.left && clientX <= lRect.right && clientY >= lRect.top && clientY <= lRect.bottom) {
+        return { target: "LEADER", el: enemyLeader };
+      }
     }
     return null;
   }
@@ -629,7 +643,7 @@
       popup.remove();
     }, 900);
   }
-
+  
   function render() {
     const enemyMaxHp = b.enemy_max_hp ?? b.stage?.hp ?? b.enemy_hp;
     const playerMaxHp = b.player_max_hp ?? 30;
@@ -656,18 +670,23 @@
       ? `<img src="${b.player_image_data}" alt="あなた" />`
       : "🧙‍♂️";
 
+    const leaderAttackable = selected?.mode === "ATTACK" && canAttackEnemyLeader();
+
     const hint =
       selected?.mode === "SUMMON"
         ? "召喚する空き味方スロットをクリック（またはドロップ）してください"
         : selected?.mode === "ATTACK"
-        ? "攻撃対象の敵カードまたは右側の敵リーダーをクリック（またはスワイプ）してください"
+        ? hasEnemyFieldUnits()
+          ? "先に敵フィールドのカードを倒してください（フィールドが空になると敵リーダーへ攻撃可能）"
+          : "攻撃対象の敵カードまたは右側の敵リーダーをクリック（またはスワイプ）してください"
         : b.log;
     document.getElementById("battleLog").textContent = hint;
 
     const enemyLeader = document.getElementById("enemyLeader");
-    enemyLeader.classList.toggle("targetable", selected?.mode === "ATTACK");
+    enemyLeader.classList.toggle("targetable", leaderAttackable);
+    enemyLeader.style.opacity = hasEnemyFieldUnits() && selected?.mode === "ATTACK" ? "0.55" : "1";
     enemyLeader.onclick = () => {
-      if (selected?.mode === "ATTACK") {
+      if (leaderAttackable) {
         sendAction({ action: "ATTACK", src_idx: selected.srcIdx, target: "LEADER" });
       }
     };
