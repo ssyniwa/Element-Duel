@@ -121,7 +121,6 @@ class AssetLoader:
         )
         return enriched
     def _encode_image_file(self, file_path: Path) -> Optional[str]:
-        """JPG/JPEGなどの静止画をBase64 Data URIに変換してキャッシュする"""
         cache_key = ("img", str(file_path.resolve()))
         if cache_key in self._cache:
             return self._cache[cache_key]
