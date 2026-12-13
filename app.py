@@ -428,7 +428,7 @@ def render_battle():
     rendered_html = html_template.replace(
         "__GAME_STATE_JSON__", json.dumps(state_payload, ensure_ascii=False)
     )
-    components.html(rendered_html, height=740, scrolling=False)
+    st.iframe(rendered_html, height=740)
 
 
 def render_result():
