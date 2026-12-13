@@ -162,8 +162,10 @@ class BattleEngine:
         battle["player_field"][slot_idx] = summoned
         battle["log"] = f"{summoned['name']} をスロット {slot_idx + 1} に召喚！"
         battle["vfx"] = {"type": "SUMMON", "side": "player", "slot": slot_idx}
+    @staticmethod
     def _has_alive_units(field: list[dict | None]) -> bool:
         return any(u is not None and u.get("hp", 0) > 0 for u in (field or []))
+
     def _handle_attack(self, battle: dict[str, Any], action_data: dict[str, Any]) -> None:
         src_idx = action_data.get("src_idx")
         target = action_data.get("target")
@@ -175,9 +177,9 @@ class BattleEngine:
             return
 
         if target == "LEADER":
-            if target == "LEADER" and _has_alive_units(state.get("enemy_field", [])):
-                state["log"] = "敵フィールドにカードが残っているため、敵リーダーには攻撃できません！"
-                return state
+            if self._has_alive_units(battle.get("enemy_field", [])):
+                battle["log"] = "敵フィールドにカードが残っているため、敵リーダーには攻撃できません！"
+                return
             dmg, eff = self.calc_damage(attacker, None)
             battle["enemy_hp"] = max(0, battle["enemy_hp"] - dmg)
             attacker["can_attack"] = False
@@ -225,26 +227,21 @@ class BattleEngine:
                     unit["can_attack"] = True  # 全カード召喚直後から攻撃可能
                     battle["enemy_field"][i] = unit
 
-        # 3. 敵ユニット攻撃（有利属性または倒せる相手を優先ターゲット）
+        # 3. 敵ユニット攻撃（味方フィールドにカードがあれば優先攻撃、空ならプレイヤーリーダーへ直接攻撃）
         enemy_logs = []
         for e_unit in battle["enemy_field"]:
             if not e_unit or not e_unit.get("can_attack"):
                 continue
 
-            alive_player_indices = [
-                i for i, u in enumerate(state.get("player_field", []))
+            alive_player_targets = [
+                (i, u) for i, u in enumerate(battle.get("player_field", []))
                 if u is not None and u.get("hp", 0) > 0
             ]
-            if alive_player_indices:
-                targets = random.choice(alive_player_indices)  # 味方フィールドカードを優先攻撃
-            else:
-                targets = "LEADER"
-            if targets:
-                best_target = max(
-                    targets,
+            if alive_player_targets:
+                t_idx, p_unit = max(
+                    alive_player_targets,
                     key=lambda item: self.calc_damage(e_unit, item[1])[0],
                 )
-                t_idx, p_unit = best_target
                 dmg, _ = self.calc_damage(e_unit, p_unit)
                 counter_dmg, _ = self.calc_damage(p_unit, e_unit)
 
@@ -255,7 +252,7 @@ class BattleEngine:
                 if p_unit["hp"] <= 0:
                     battle["player_field"][t_idx] = None
             else:
-                dmg = e_unit["attack"]
+                dmg, _ = self.calc_damage(e_unit, None)
                 battle["player_hp"] = max(0, battle["player_hp"] - dmg)
                 enemy_logs.append(f"{e_unit['name']}が直接攻撃({dmg})")
 
