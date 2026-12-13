@@ -160,29 +160,16 @@ def start_battle(stage_id: int):
         fallback_cards_map=player_cards_map,
         loader=loader,
     )
-
-    # 敵カードIDが衝突しないように結合した辞書を渡す
     combined_cards_map = {**player_cards_map, **enemy_card_defs}
-    st.write("player_img_ok:", bool(battle_state.get("player_image_data")))
-    st.write("enemy_img_ok:", bool(battle_state.get("enemy_image_data")))
-    # create_battle が enemy_deck_ids 引数に対応している場合:
-    try:
-        battle_state = engine.create_battle(
-            stage_info=stage_info,
-            player_deck_ids=deck_ids,
-            cards_map=combined_cards_map,
-            infinite_mana=st.session_state.debug_infinite_mana,
-            enemy_deck_ids=enemy_deck_ids if enemy_deck_ids else None,
-        )
-    except TypeError:
-        battle_state = engine.create_battle(
-            stage_info=stage_info,
-            player_deck_ids=deck_ids,
-            cards_map=combined_cards_map,
-            infinite_mana=st.session_state.debug_infinite_mana,
-        )
 
-    # 敵の手札・デッキ・場に存在するユニットへ .jpg 画像データを付与
+    battle_state = engine.create_battle(
+        stage_info=stage_info,
+        player_deck_ids=deck_ids,
+        cards_map=combined_cards_map,
+        infinite_mana=st.session_state.debug_infinite_mana,
+        enemy_deck_ids=enemy_deck_ids if enemy_deck_ids else None,
+    )
+
     def attach_enemy_jpg(unit_or_card: dict | None) -> dict | None:
         if not unit_or_card:
             return unit_or_card
@@ -199,9 +186,9 @@ def start_battle(stage_id: int):
     battle_state["enemy_image_data"] = loader.get_enemy_image(
         stage_info["id"], stage_info.get("image")
     )
+
     st.session_state.battle = battle_state
     st.session_state.screen = "BATTLE"
-
 
 def process_player_action(action_data: dict):
     b = st.session_state.get("battle")
