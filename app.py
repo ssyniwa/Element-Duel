@@ -429,11 +429,7 @@ def render_battle():
         "__GAME_STATE_JSON__", json.dumps(state_payload, ensure_ascii=False)
     )
     b_dbg = st.session_state.get("battle") or {}
-    st.caption(
-        f"img check -> player: {bool(b_dbg.get('player_image_data'))}, "
-        f"enemy: {bool(b_dbg.get('enemy_image_data'))}, "
-        f"enemy_img_name: {b_dbg.get('stage', {}).get('image')}"
-    )
+    
     components.html(rendered_html, height=740, scrolling=False)
 
 def render_result():
