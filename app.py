@@ -163,7 +163,8 @@ def start_battle(stage_id: int):
 
     # 敵カードIDが衝突しないように結合した辞書を渡す
     combined_cards_map = {**player_cards_map, **enemy_card_defs}
-
+    st.write("player_img_ok:", bool(battle_state.get("player_image_data")))
+    st.write("enemy_img_ok:", bool(battle_state.get("enemy_image_data")))
     # create_battle が enemy_deck_ids 引数に対応している場合:
     try:
         battle_state = engine.create_battle(
