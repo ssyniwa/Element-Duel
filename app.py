@@ -84,7 +84,7 @@ def build_enemy_deck_entries(
     enemy_cards_map: dict[str, dict],
     fallback_cards_map: dict[str, CardDefinition],
     loader: AssetLoader,
-) -> tuple[list[dict], dict[str, CardDefinition]]:
+) -> tuple[list[str], dict[str, CardDefinition], dict[str, str | None]]:
     """ステージ固有の敵デッキリストと、敵カードID→CardDefinition辞書を返す"""
     deck_ids = stage_info.get("deck") or []
     enemy_card_defs: dict[str, CardDefinition] = {}
@@ -428,7 +428,7 @@ def render_battle():
     rendered_html = html_template.replace(
         "__GAME_STATE_JSON__", json.dumps(state_payload, ensure_ascii=False)
     )
-    st.iframe(rendered_html, height=740)
+    components.html(rendered_html, height=740, scrolling=False)
 
 
 def render_result():
