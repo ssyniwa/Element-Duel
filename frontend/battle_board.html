@@ -13,7 +13,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 12px 20px;
+    padding: 10px 18px;
     position: relative;
   }
 
@@ -30,46 +30,139 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(15, 23, 42, 0.88);
+    background: rgba(15, 23, 42, 0.9);
     border: 1px solid #334155;
     border-radius: 10px;
-    padding: 8px 16px;
+    padding: 7px 16px;
     position: relative;
     z-index: 10;
   }
-  .leader-box {
+  .status-group {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 6px 14px;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-    border: 2px solid transparent;
+    gap: 12px;
+  }
+  .hp-badge { background: #dc2626; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 13px; }
+  .mana-badge { background: #2563eb; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 13px; }
+  .log-box { color: #cbd5e1; font-size: 13px; max-width: 48%; text-align: center; }
+
+  /* ステータスバー外のメイン3カラム（左：プレイヤー立ち絵 / 中央：盤面 / 右：敵立ち絵） */
+  .battle-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 0;
+    padding: 6px 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .center-board {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    min-width: 0;
+  }
+
+  /* ステータスバー外の大型リーダーポートレート枠 */
+  .leader-portrait-panel {
+    width: 176px;
+    flex-shrink: 0;
+    background: rgba(15, 23, 42, 0.92);
+    border: 2px solid #38bdf8;
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     position: relative;
   }
-  .enemy-leader.targetable,
-  .enemy-leader.hover-target {
-    border: 2px dashed #f43f5e;
-    background: rgba(244, 63, 94, 0.22);
-    cursor: pointer;
-    box-shadow: 0 0 14px rgba(244, 63, 94, 0.5);
+  .player-portrait-panel {
+    align-self: flex-end;
+    margin-bottom: 12px;
+    border-color: #38bdf8;
   }
-  .hp-badge { background: #dc2626; padding: 4px 10px; border-radius: 6px; font-weight: bold; }
-  .mana-badge { background: #2563eb; padding: 4px 10px; border-radius: 6px; font-weight: bold; }
-  .log-box { color: #cbd5e1; font-size: 13px; max-width: 48%; text-align: center; }
+  .enemy-portrait-panel {
+    align-self: flex-start;
+    margin-top: 12px;
+    border-color: #f43f5e;
+  }
+  .enemy-portrait-panel.targetable,
+  .enemy-portrait-panel.hover-target {
+    border: 2px dashed #fb7185;
+    background: rgba(244, 63, 94, 0.24);
+    cursor: pointer;
+    transform: scale(1.04);
+    box-shadow: 0 0 22px rgba(244, 63, 94, 0.65);
+  }
+
+  .portrait-role-tag {
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+  }
+  .enemy-portrait-panel .portrait-role-tag {
+    background: rgba(244, 63, 94, 0.2);
+    color: #fda4af;
+  }
+
+  .portrait-art-box {
+    width: 152px;
+    height: 196px;
+    border-radius: 10px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 56px;
+  }
+  .portrait-art-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .portrait-name {
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 1.3;
+    word-break: keep-all;
+  }
+  .portrait-hp {
+    font-size: 12px;
+    font-weight: bold;
+    color: #fca5a5;
+  }
+  .player-portrait-panel .portrait-hp {
+    color: #86efac;
+  }
 
   .field-row {
     display: flex;
     justify-content: center;
-    gap: 18px;
-    height: 185px;
+    gap: 14px;
+    height: 178px;
     align-items: center;
     position: relative;
-    z-index: 10;
   }
   .slot {
-    width: 135px;
-    height: 175px;
+    width: 132px;
+    height: 172px;
     border: 2px dashed rgba(148, 163, 184, 0.35);
     border-radius: 10px;
     display: flex;
@@ -92,8 +185,8 @@
   }
 
   .card {
-    width: 128px;
-    height: 168px;
+    width: 126px;
+    height: 166px;
     background: #1e293b;
     border: 2px solid #64748b;
     border-radius: 9px;
@@ -109,7 +202,7 @@
     pointer-events: none;
   }
   .card.selected {
-    transform: translateY(-16px) scale(1.06);
+    transform: translateY(-14px) scale(1.06);
     box-shadow: 0 0 18px rgba(250, 204, 21, 0.95);
     border-color: #facc15 !important;
   }
@@ -130,7 +223,7 @@
   }
   .card-art {
     width: 100%;
-    height: 82px;
+    height: 80px;
     border-radius: 6px;
     background: #0f172a;
     display: flex;
@@ -165,15 +258,14 @@
     display: flex;
     justify-content: center;
     align-items: flex-end;
-    gap: 10px;
-    height: 185px;
-    padding-bottom: 4px;
+    gap: 8px;
+    height: 178px;
+    padding-bottom: 2px;
     position: relative;
-    z-index: 10;
   }
   .hand-card { cursor: pointer; }
   .hand-card:hover {
-    transform: translateY(-20px) scale(1.06);
+    transform: translateY(-18px) scale(1.06);
     z-index: 20;
   }
   .hand-card.unplayable {
@@ -186,7 +278,7 @@
     color: #fff;
     border: none;
     border-radius: 8px;
-    padding: 10px 18px;
+    padding: 8px 18px;
     font-weight: bold;
     font-size: 14px;
     cursor: pointer;
@@ -247,39 +339,18 @@
     0% { opacity: 1; transform: translate(-50%, -15%) scale(0.85); }
     100% { opacity: 0; transform: translate(-50%, -115%) scale(1.18); }
   }
- .enemy-jpg-art {
+
+  .enemy-jpg-art {
     width: 100%;
     height: 100%;
     object-fit: cover;
     border-radius: 6px;
     animation: enemyFloat 2.4s ease-in-out infinite;
   }
-
   @keyframes enemyFloat {
     0%, 100% { transform: translateY(0px); }
     50% { transform: translateY(-3px); }
   }
- .avatar-img {
-  width: 54px;
-  height: 54px;
-  border-radius: 10px; /* 角丸にするとキャラや構図が切れにくい */
-  object-fit: cover;
-  object-position: center top; /* 人物・キャラの顔や頭部が切れないように上寄せ */
-  border: 2px solid #38bdf8;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
-  flex-shrink: 0;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-.enemy-leader .avatar-img {
-  border-color: #f43f5e;
-}
-.leader-box:hover .avatar-img {
-  transform: scale(1.08);
-  box-shadow: 0 6px 16px rgba(56, 189, 248, 0.45);
-}
-.enemy-leader:hover .avatar-img {
-  box-shadow: 0 6px 16px rgba(244, 63, 94, 0.5);
-}
 </style>
 </head>
 <body>
@@ -293,9 +364,9 @@
     <line id="attackLine" x1="0" y1="0" x2="0" y2="0" stroke="#f43f5e" stroke-width="4" stroke-dasharray="8 4" marker-end="url(#arrowhead)" style="display:none;" />
   </svg>
 
+  <!-- 上部ステータスバー（シンプル表示） -->
   <div class="status-bar">
-    <div id="enemyLeader" class="leader-box enemy-leader" data-target="LEADER">
-      <span id="enemyAvatarWrap">👾</span>
+    <div class="status-group">
       <strong id="enemyName"></strong>
       <span class="hp-badge">HP: <span id="enemyHp"></span></span>
     </div>
@@ -303,13 +374,32 @@
     <div>ターン <strong id="turnNum"></strong></div>
   </div>
 
-  <div id="enemyField" class="field-row"></div>
-  <div id="playerField" class="field-row"></div>
-  <div id="playerHand" class="hand-area"></div>
+  <!-- ステータスバー外の3カラム：左にプレイヤー立ち絵 / 中央に盤面 / 右に敵立ち絵 -->
+  <div class="battle-main">
+    <div id="playerLeaderPanel" class="leader-portrait-panel player-portrait-panel">
+      <span class="portrait-role-tag">PLAYER</span>
+      <div id="playerAvatarWrap" class="portrait-art-box">🧙‍♂️</div>
+      <div class="portrait-name">あなた</div>
+      <div class="portrait-hp" id="playerPortraitHp"></div>
+    </div>
 
+    <div class="center-board">
+      <div id="enemyField" class="field-row"></div>
+      <div id="playerField" class="field-row"></div>
+      <div id="playerHand" class="hand-area"></div>
+    </div>
+
+    <div id="enemyLeader" class="leader-portrait-panel enemy-portrait-panel" data-target="LEADER">
+      <span class="portrait-role-tag">STAGE BOSS</span>
+      <div id="enemyAvatarWrap" class="portrait-art-box">👾</div>
+      <div class="portrait-name" id="enemyPortraitName"></div>
+      <div class="portrait-hp" id="enemyPortraitHp"></div>
+    </div>
+  </div>
+
+  <!-- 下部ステータスバー -->
   <div class="status-bar">
-    <div class="leader-box">
-      <span id="playerAvatarWrap">🧙‍♂️</span>
+    <div class="status-group">
       <strong>あなた</strong>
       <span class="hp-badge">HP: <span id="playerHp"></span></span>
       <span class="mana-badge">💎 マナ: <span id="playerMana"></span></span>
@@ -423,6 +513,7 @@
     `;
     return div;
   }
+
   function playHitVfx(vfx) {
     document.body.classList.add("shake");
     setTimeout(() => document.body.classList.remove("shake"), 380);
@@ -435,7 +526,6 @@
     }
     if (!targetContainer) return;
 
-    // gif_action_data のオーバーレイ演出
     const overlay = document.createElement("div");
     overlay.className = "action-gif-overlay";
     overlay.innerHTML = vfx.action_gif_data
@@ -443,7 +533,6 @@
       : `<span class="fallback-icon">${vfx.action_icon || "💥"}</span>`;
     targetContainer.appendChild(overlay);
 
-    // ダメージ数値ポップアップ
     const popup = document.createElement("div");
     popup.className = "dmg-popup";
     popup.textContent = vfx.eff === "WEAK" ? `WEAK! -${vfx.dmg}` : `-${vfx.dmg}`;
@@ -456,25 +545,36 @@
   }
 
   function render() {
+    const enemyMaxHp = b.enemy_max_hp ?? b.stage?.hp ?? b.enemy_hp;
+    const playerMaxHp = b.player_max_hp ?? 30;
+    const playerMaxMana = b.player_max_mana ?? 10;
+
     document.getElementById("enemyName").textContent = b.stage.name;
-    document.getElementById("enemyHp").textContent = `${b.enemy_hp} / ${b.enemy_max_hp}`;
-    document.getElementById("playerHp").textContent = `${b.player_hp} / ${b.player_max_hp}`;
-    document.getElementById("playerMana").textContent = `${b.player_mana} / ${b.player_max_mana}`;
+    document.getElementById("enemyHp").textContent = `${b.enemy_hp} / ${enemyMaxHp}`;
+    document.getElementById("playerHp").textContent = `${b.player_hp} / ${playerMaxHp}`;
+    document.getElementById("playerMana").textContent = `${b.player_mana} / ${playerMaxMana}`;
     document.getElementById("turnNum").textContent = b.turn;
+
+    // ステータスバー外の大型ポートレート更新
+    document.getElementById("enemyPortraitName").textContent = b.stage.name;
+    document.getElementById("enemyPortraitHp").textContent = `❤️ ${b.enemy_hp} / ${enemyMaxHp}`;
+    document.getElementById("playerPortraitHp").textContent = `❤️ ${b.player_hp} / ${playerMaxHp}`;
+
     const enemyAvatarWrap = document.getElementById("enemyAvatarWrap");
     enemyAvatarWrap.innerHTML = b.enemy_image_data
-      ? `<img class="avatar-img" src="${b.enemy_image_data}" alt="${b.stage.name}" />`
+      ? `<img src="${b.enemy_image_data}" alt="${b.stage.name}" />`
       : "👾";
 
     const playerAvatarWrap = document.getElementById("playerAvatarWrap");
     playerAvatarWrap.innerHTML = b.player_image_data
-      ? `<img class="avatar-img" src="${b.player_image_data}" alt="あなた" />`
+      ? `<img src="${b.player_image_data}" alt="あなた" />`
       : "🧙‍♂️";
+
     const hint =
       selected?.mode === "SUMMON"
         ? "召喚する空き味方スロットをクリック（またはドロップ）してください"
         : selected?.mode === "ATTACK"
-        ? "攻撃対象の敵カードまたは敵リーダーをクリック（またはスワイプ）してください"
+        ? "攻撃対象の敵カードまたは右側の敵リーダーをクリック（またはスワイプ）してください"
         : b.log;
     document.getElementById("battleLog").textContent = hint;
 
@@ -525,7 +625,6 @@
           `${canAtk ? "can-attack" : ""} ${isSel ? "selected" : ""}`,
           true
         );
-        
 
         if (canAtk) {
           cardEl.addEventListener("pointerdown", (e) => {
@@ -628,7 +727,7 @@
         `hand-card ${playable ? "" : "unplayable"} ${isSel ? "selected" : ""}`,
         false
       );
-      
+
       cardEl.draggable = playable;
 
       if (playable) {
