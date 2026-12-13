@@ -162,7 +162,8 @@ class BattleEngine:
         battle["player_field"][slot_idx] = summoned
         battle["log"] = f"{summoned['name']} をスロット {slot_idx + 1} に召喚！"
         battle["vfx"] = {"type": "SUMMON", "side": "player", "slot": slot_idx}
-
+    def _has_alive_units(field: list[dict | None]) -> bool:
+        return any(u is not None and u.get("hp", 0) > 0 for u in (field or []))
     def _handle_attack(self, battle: dict[str, Any], action_data: dict[str, Any]) -> None:
         src_idx = action_data.get("src_idx")
         target = action_data.get("target")
@@ -174,6 +175,9 @@ class BattleEngine:
             return
 
         if target == "LEADER":
+            if target == "LEADER" and _has_alive_units(state.get("enemy_field", [])):
+                state["log"] = "敵フィールドにカードが残っているため、敵リーダーには攻撃できません！"
+                return state
             dmg, eff = self.calc_damage(attacker, None)
             battle["enemy_hp"] = max(0, battle["enemy_hp"] - dmg)
             attacker["can_attack"] = False
@@ -227,7 +231,14 @@ class BattleEngine:
             if not e_unit or not e_unit.get("can_attack"):
                 continue
 
-            targets = [(idx, p_unit) for idx, p_unit in enumerate(battle["player_field"]) if p_unit is not None]
+            alive_player_indices = [
+                i for i, u in enumerate(state.get("player_field", []))
+                if u is not None and u.get("hp", 0) > 0
+            ]
+            if alive_player_indices:
+                targets = random.choice(alive_player_indices)  # 味方フィールドカードを優先攻撃
+            else:
+                targets = "LEADER"
             if targets:
                 best_target = max(
                     targets,
