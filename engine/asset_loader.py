@@ -120,30 +120,33 @@ class AssetLoader:
             enriched.get("gif_action", ""), use_placeholder=use_placeholder
         )
         return enriched
-    def _encode_image_file(self, file_path: Path) -> Optional[str]:
-        cache_key = ("img", str(file_path.resolve()))
-        if cache_key in self._cache:
-            return self._cache[cache_key]
-    
-        if not file_path.exists() or not file_path.is_file():
-            self._cache[cache_key] = None
-            return None
-    
-        ext = file_path.suffix.lower()
-        mime = "image/jpeg" if ext in (".jpg", ".jpeg") else "image/png"
-        encoded = base64.b64encode(file_path.read_bytes()).decode("ascii")
-        data_uri = f"data:{mime};base64,{encoded}"
-        self._cache[cache_key] = data_uri
-        return data_uri
+    def _resolve_image_candidate(self, base_folder: Path, filename: str) -> Optional[Path]:
+        p = Path(filename)
+        candidates = [
+            base_folder / filename,
+            self.base_dir.parent / filename,
+            base_folder / p.name,
+        ]
+        # 拡張子違い（.jpg / .jpeg / .png）も念のため確認
+        stem = p.stem
+        for ext in (".jpg", ".jpeg", ".png", ".JPG", ".JPEG", ".PNG"):
+            candidates.append(base_folder / f"{stem}{ext}")
+
+        for cand in candidates:
+            if cand.exists() and cand.is_file():
+                return cand
+        return None
     
     def get_player_image(self, filename: str = "player.jpg") -> Optional[str]:
         img_dir = self.base_dir.parent / "images"
-        return self._encode_image_file(img_dir / filename)
-    
+        found = self._resolve_image_candidate(img_dir, filename)
+        return self._encode_image_file(found) if found else None
+
     def get_enemy_image(self, stage_id: int, filename: Optional[str] = None) -> Optional[str]:
         enemies_dir = self.base_dir.parent / "images" / "enemies"
         target_name = filename or f"stage_{int(stage_id):02d}.jpg"
-        return self._encode_image_file(enemies_dir / target_name)
+        found = self._resolve_image_candidate(enemies_dir, target_name)
+        return self._encode_image_file(found) if found else None
     def get_enemy_card_image(self, filename: str) -> Optional[str]:
         """敵カード用のJPG/JPEG画像をBase64 Data URIで取得する"""
         if not filename:
