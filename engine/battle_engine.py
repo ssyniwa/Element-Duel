@@ -217,6 +217,7 @@ class BattleEngine:
                 u["can_attack"] = True
 
         # 2. 敵ユニット召喚（マナ内で最もコストが高いカードを優先召喚）
+        enemy_logs: list[str] = []
         for i in range(4):
             if battle["enemy_field"][i] is None and battle["enemy_hand"]:
                 playable = [
@@ -227,9 +228,9 @@ class BattleEngine:
                     best_idx, _ = playable[0]
                     unit = battle["enemy_hand"].pop(best_idx)
                     battle["enemy_mana"] -= unit["cost"]
-                    unit["can_attack"] = True
+                    unit["can_attack"] = True  # 全カード召喚直後から攻撃可能
                     battle["enemy_field"][i] = unit
-                    extra_log = self._on_summon_effect(battle, unit, "enemy")
+                    extra_log = self._on_summon_effect(battle, unit, "enemy") if hasattr(self, "_on_summon_effect") else ""
                     enemy_logs.append(f"{unit['name']}を召喚{extra_log}")
 
         # 3. 敵ユニット攻撃（味方フィールドにカードがあれば優先攻撃、空ならプレイヤーリーダーへ直接攻撃）
