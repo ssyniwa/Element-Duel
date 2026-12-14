@@ -45,7 +45,13 @@
   .hp-badge { background: #dc2626; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 13px; }
   .mana-badge { background: #2563eb; padding: 4px 10px; border-radius: 6px; font-weight: bold; font-size: 13px; }
   .log-box { color: #cbd5e1; font-size: 13px; max-width: 48%; text-align: center; }
-
+  .shield-badge {
+   background: #0284c7;
+   padding: 4px 10px;
+   border-radius: 6px;
+   font-weight: bold;
+   font-size: 13px;
+  }
   /* ステータスバー外のメイン3カラム（左：プレイヤー立ち絵 / 中央：盤面 / 右：敵立ち絵） */
   .battle-main {
     flex: 1;
@@ -451,6 +457,7 @@
     <div class="status-group">
       <strong id="enemyName"></strong>
       <span class="hp-badge">HP: <span id="enemyHp"></span></span>
+      <span id="enemyShieldBadge" class="shield-badge" style="display:none;">🛡️ <span id="enemyShield">0</span></span>
     </div>
     <div id="battleLog" class="log-box"></div>
     <div>ターン <strong id="turnNum"></strong></div>
@@ -489,6 +496,7 @@
       <strong>あなた</strong>
       <span class="hp-badge">HP: <span id="playerHp"></span></span>
       <span class="mana-badge">💎 マナ: <span id="playerMana"></span></span>
+      <span id="playerShieldBadge" class="shield-badge" style="display:none;">🛡️ <span id="playerShield">0</span></span>
     </div>
     <button type="button" class="end-turn-btn" id="endTurnBtn">ターン終了 ⏭️</button>
   </div>
@@ -648,7 +656,13 @@
     const enemyMaxHp = b.enemy_max_hp ?? b.stage?.hp ?? b.enemy_hp;
     const playerMaxHp = b.player_max_hp ?? 30;
     const playerMaxMana = b.player_max_mana ?? 10;
-
+    // render() 内に追加
+    const enemyShield = b.enemy_shield || 0;
+    const playerShield = b.player_shield || 0;
+    document.getElementById("enemyShield").textContent = String(enemyShield);
+    document.getElementById("enemyShieldBadge").style.display = enemyShield > 0 ? "inline-block" : "none";
+    document.getElementById("playerShield").textContent = String(playerShield);
+    document.getElementById("playerShieldBadge").style.display = playerShield > 0 ? "inline-block" : "none";
     document.getElementById("enemyName").textContent = b.stage.name;
     document.getElementById("enemyHp").textContent = `${b.enemy_hp} / ${enemyMaxHp}`;
     document.getElementById("playerHp").textContent = `${b.player_hp} / ${playerMaxHp}`;
