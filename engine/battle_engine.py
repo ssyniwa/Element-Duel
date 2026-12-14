@@ -97,6 +97,8 @@ class BattleEngine:
             "winner": None,
             "log": f"Stage {stage_info.get('id', 1)}: {stage_info.get('name', '')} とのバトル開始！",
             "vfx": None,
+            "player_shield": 0,
+            "enemy_shield": 0,
         }
 
     @staticmethod
@@ -158,9 +160,10 @@ class BattleEngine:
             battle["player_mana"] -= card["cost"]
 
         summoned = battle["player_hand"].pop(hand_idx)
-        summoned["can_attack"] = True  # 全カード召喚直後から攻撃可能
+        summoned["can_attack"] = True
         battle["player_field"][slot_idx] = summoned
-        battle["log"] = f"{summoned['name']} をスロット {slot_idx + 1} に召喚！"
+        extra_log = self._on_summon_effect(battle, summoned, "player")
+        battle["log"] = f"{summoned['name']} をスロット {slot_idx + 1} に召喚！{extra_log}"
         battle["vfx"] = {"type": "SUMMON", "side": "player", "slot": slot_idx}
     @staticmethod
     def _has_alive_units(field: list[dict | None]) -> bool:
@@ -181,9 +184,9 @@ class BattleEngine:
                 battle["log"] = "敵フィールドにカードが残っているため、敵リーダーには攻撃できません！"
                 return
             dmg, eff = self.calc_damage(attacker, None)
-            battle["enemy_hp"] = max(0, battle["enemy_hp"] - dmg)
+            dealt = self._apply_leader_damage(battle, "enemy", dmg)
             attacker["can_attack"] = False
-            battle["log"] = f"{attacker['name']} のダイレクトアタック！敵に {dmg} ダメージ！"
+            battle["log"] = f"{attacker['name']} のダイレクトアタック！敵に {dealt} ダメージ！"
             battle["vfx"] = {"type": "HIT", "side": "enemy", "slot": "LEADER", "dmg": dmg, "eff": eff}
 
         elif isinstance(target, int) and 0 <= target < 4 and battle["enemy_field"][target]:
@@ -224,8 +227,10 @@ class BattleEngine:
                     best_idx, _ = playable[0]
                     unit = battle["enemy_hand"].pop(best_idx)
                     battle["enemy_mana"] -= unit["cost"]
-                    unit["can_attack"] = True  # 全カード召喚直後から攻撃可能
+                    unit["can_attack"] = True
                     battle["enemy_field"][i] = unit
+                    extra_log = self._on_summon_effect(battle, unit, "enemy")
+                    enemy_logs.append(f"{unit['name']}を召喚{extra_log}")
 
         # 3. 敵ユニット攻撃（味方フィールドにカードがあれば優先攻撃、空ならプレイヤーリーダーへ直接攻撃）
         enemy_logs = []
@@ -253,9 +258,8 @@ class BattleEngine:
                     battle["player_field"][t_idx] = None
             else:
                 dmg, _ = self.calc_damage(e_unit, None)
-                battle["player_hp"] = max(0, battle["player_hp"] - dmg)
-                enemy_logs.append(f"{e_unit['name']}が直接攻撃({dmg})")
-
+                dealt = self._apply_leader_damage(battle, "player", dmg)
+                enemy_logs.append(f"{e_unit['name']}が直接攻撃({dealt})")
             e_unit["can_attack"] = False
 
         # 生き残り判定（反撃でHP0以下になった敵ユニットを除去）
@@ -316,3 +320,76 @@ class BattleEngine:
             "gif_action_data": action_data,
             "can_attack": False,
         }
+    @staticmethod
+    def _apply_leader_damage(battle: dict[str, Any], side: str, amount: int) -> int:
+        """side ('player' または 'enemy') のリーダーにシールド考慮でダメージを与え、実ダメージを返す"""
+        if amount <= 0:
+            return 0
+        shield_key = f"{side}_shield"
+        hp_key = f"{side}_hp"
+        battle.setdefault(shield_key, 0)
+
+        shield = int(battle[shield_key])
+        absorbed = min(shield, amount)
+        battle[shield_key] = shield - absorbed
+
+        rem = amount - absorbed
+        battle[hp_key] = max(0, int(battle[hp_key]) - rem)
+        return rem
+
+    def _on_summon_effect(self, battle: dict[str, Any], card: dict[str, Any], owner_side: str) -> str:
+        """召喚時の副次効果を実行し、ログ追記用の文字列を返す"""
+        eff_type = (card.get("ability_type") or "").upper()
+        if not eff_type:
+            return ""
+
+        default_vals = {
+            "HEAL_LEADER": 3,
+            "SHIELD_LEADER": 3,
+            "BUFF_ALL": 1,
+            "AOE_ENEMY": 2,
+        }
+        val = int(card.get("ability_value") or default_vals.get(eff_type, 2))
+
+        is_player = owner_side == "player"
+        ally_hp_key = "player_hp" if is_player else "enemy_hp"
+        ally_max_hp_key = "player_max_hp" if is_player else "enemy_max_hp"
+        ally_shield_key = "player_shield" if is_player else "enemy_shield"
+        ally_field = battle["player_field"] if is_player else battle["enemy_field"]
+        enemy_field = battle["enemy_field"] if is_player else battle["player_field"]
+
+        battle.setdefault("player_shield", 0)
+        battle.setdefault("enemy_shield", 0)
+
+        if eff_type == "HEAL_LEADER":
+            before = int(battle[ally_hp_key])
+            max_hp = int(battle.get(ally_max_hp_key, 30))
+            battle[ally_hp_key] = min(max_hp, before + val)
+            healed = battle[ally_hp_key] - before
+            return f" [回復: リーダーHP +{healed}]"
+
+        if eff_type == "SHIELD_LEADER":
+            battle[ally_shield_key] = int(battle[ally_shield_key]) + val
+            return f" [シールド: +{val}]"
+
+        if eff_type == "BUFF_ALL":
+            cnt = 0
+            for u in ally_field:
+                if u and u.get("hp", 0) > 0:
+                    u["attack"] = int(u["attack"]) + val
+                    u["hp"] = int(u["hp"]) + val
+                    u["max_hp"] = int(u.get("max_hp", u["hp"])) + val
+                    cnt += 1
+            return f" [全体バフ: 味方{cnt}体に +{val}/+{val}]"
+
+        if eff_type == "AOE_ENEMY":
+            cnt = 0
+            for idx, u in enumerate(enemy_field):
+                if u and u.get("hp", 0) > 0:
+                    u["hp"] = int(u["hp"]) - val
+                    cnt += 1
+                    if u["hp"] <= 0:
+                        enemy_field[idx] = None
+            return f" [全体攻撃: 相手{cnt}体に {val}ダメ]"
+
+        return ""
