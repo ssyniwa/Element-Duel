@@ -73,13 +73,13 @@ element-duel/
 
 ## 🚀 ローカル環境でのセットアップ・実行方法
 1. リポジトリのクローン
-Bash
+
 git clone [https://github.com/ssyniwa/element-duel.git](https://github.com/ssyniwa/element-duel.git)
 cd element-duel
 2. 依存パッケージのインストール
 Python 3.8 以上を推奨します。
 
-Bash
+
 pip install -r requirements.txt
 ※ requirements.txt に含まれる主なパッケージ：
 
@@ -88,7 +88,7 @@ streamlit
 Pillow
 
 3. アプリの起動
-Bash
+
 streamlit run app.py
 ブラウザで http://localhost:8501 が自動的に開きます。
 
