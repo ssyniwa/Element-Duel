@@ -305,7 +305,79 @@ def render_title():
             st.session_state.screen = "DECK_BUILD"
             st.rerun()
 
+def _format_element_label(el_key: str) -> str:
+    info = ELEMENTS.get(el_key, {})
+    icon = info.get("icon", "✨")
+    name = info.get("name", el_key)
+    return f"{icon} **{name}**"
 
+
+def render_game_guide() -> None:
+    """ELEMENTS 辞書などの既存設定と連動したプレイガイドを画面下部に表示"""
+    st.markdown("---")
+    with st.expander("📖 はじめてのプレイガイド（基本操作・デッキ構築・属性相性・召喚効果）", expanded=True):
+        tab_rule, tab_deck, tab_elem, tab_eff = st.tabs([
+            "🎮 基本操作・バトルルール",
+            "🃏 デッキ構築のコツ",
+            "🔥 属性相性（7属性）",
+            "✨ 召喚時効果・防御ルール",
+        ])
+
+        with tab_rule:
+            st.markdown(
+                """
+                1. **カード召喚（手札 → 味方フィールド）**
+                   * 手札のカードをクリック（またはドラッグ）し、味方フィールドの空きスロット（4枠）へ配置します。
+                   * 召喚にはカード左上の **💎マナ** を消費します（毎ターン最大マナが1ずつ増加、最大10）。
+                2. **ユニット攻撃（召喚直後から攻撃可能）**
+                   * 青枠で光っている味方ユニットをクリック（またはドラッグ＆ドロップ）し、攻撃対象を選びます。
+                   * **🛡️ フィールド優先ルール：** 相手フィールドにカードが残っている間は、**敵リーダー（ステージボス）へ直接攻撃できません**。先にフィールドの敵カードを倒しましょう（敵AIも同様に味方フィールドのカードを優先して攻撃します）。
+                3. **ターン終了**
+                   * 行動を終えたら **「ターン終了 ⏭️」** を押すと、敵AIの召喚・攻撃を経て次のターンへ進みます。
+                """
+            )
+
+        with tab_deck:
+            st.markdown(
+                """
+                * **デッキ編成枚数：** 最大 **20枚** まで編成できます（タイトルまたは編成画面から調整可能）。
+                * **コスト配分の目安：**
+                  * **低コスト（1〜2）：** 序盤から展開して盤面を取り、リーダーへの直接攻撃を防ぐ壁役になります。
+                  * **中コスト（3〜4）：** 主力アタッカーや回復・シールド持ちを組み合わせて戦線を維持しましょう。
+                  * **高コスト（5〜7）：** 全体攻撃や全体バフで盤面を一気に有利にする切り札になります。
+                * **属性を分散させる：** ステージごとに敵の得意属性が異なるため、複数の属性を混ぜておくと有利を取りやすくなります。
+                """
+            )
+
+        with tab_elem:
+            st.markdown("有利属性で攻撃すると **1.5倍（WEAK!）**、不利属性だと **0.75倍（RESIST）** になります。")
+            cycle_items: list[str] = []
+            for key, info in ELEMENTS.items():
+                strong_key = info.get("strong")
+                if strong_key and strong_key in ELEMENTS and strong_key != key:
+                    cycle_items.append(
+                        f"{_format_element_label(key)} ＞ {_format_element_label(strong_key)}"
+                    )
+            if cycle_items:
+                st.markdown("**基本の有利関係（1.5倍）**")
+                for line in cycle_items:
+                    st.markdown(f"* {line}")
+
+            if "light" in ELEMENTS and "dark" in ELEMENTS:
+                st.markdown(
+                    f"* **相互有利：** {_format_element_label('light')} ⇔ {_format_element_label('dark')}（互いに1.5倍のダメージ）"
+                )
+
+        with tab_eff:
+            st.markdown(
+                """
+                カードをフィールドに召喚した瞬間、カードごとの副次効果が発動します。
+                * **💚 回復（HEAL_LEADER）：** 自分のリーダーHPを回復します。
+                * **🛡️ シールド（SHIELD_LEADER）：** リーダーにシールドを付与し、直接攻撃のダメージを肩代わりします。
+                * **⬆️ 全体バフ（BUFF_ALL）：** 味方フィールドにいる生存ユニット全体の攻撃力・HPを強化します。
+                * **💥 全体攻撃（AOE_ENEMY）：** 相手フィールドにいる生存ユニット全体にまとめてダメージを与えます。
+                """
+            )
 def render_stage_select():
     st.subheader("🗺️ ステージ選択（全10ステージ）")
     stages = load_stages()
@@ -324,6 +396,8 @@ def render_stage_select():
                 st.rerun()
             if stage.get("passive_desc"):
                 st.caption(stage["passive_desc"])
+
+    render_game_guide()
 
     if st.button("← タイトルへ戻る"):
         st.session_state.screen = "TITLE"
