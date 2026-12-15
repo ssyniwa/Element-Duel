@@ -75,6 +75,7 @@ element-duel/
 1. リポジトリのクローン
 
 git clone [https://github.com/ssyniwa/element-duel.git](https://github.com/ssyniwa/element-duel.git)
+
 cd element-duel
 
 2. 依存パッケージのインストール
@@ -91,6 +92,7 @@ Pillow
 3. アプリの起動
 
 streamlit run app.py
+
 ブラウザで http://localhost:8501 が自動的に開きます。
 
 ## 🛠️ 技術スタック
