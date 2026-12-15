@@ -76,6 +76,7 @@ element-duel/
 
 git clone [https://github.com/ssyniwa/element-duel.git](https://github.com/ssyniwa/element-duel.git)
 cd element-duel
+
 2. 依存パッケージのインストール
 Python 3.8 以上を推奨します。
 
